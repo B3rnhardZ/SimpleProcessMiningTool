@@ -26,11 +26,10 @@
   color: var(--color-accent);
 }
 
+/* Position und Sichtbarkeit setzt InfoTooltip.tsx (Portal in <body>) */
 .info-tooltip__bubble {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 20;
+  position: fixed;
+  z-index: 1000;
   width: max-content;
   max-width: 280px;
   padding: var(--space-2) var(--space-3);
@@ -39,18 +38,12 @@
   color: var(--color-header-text);
   font-size: var(--font-size-sm);
   font-weight: 400;
+  font-style: normal;
   line-height: 1.4;
   text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
   white-space: normal;
-  transform: translateX(-50%);
-  visibility: hidden;
-  opacity: 0;
   transition: opacity 0.15s;
   pointer-events: none;
-}
-
-.info-tooltip:hover .info-tooltip__bubble,
-.info-tooltip:focus-within .info-tooltip__bubble {
-  visibility: visible;
-  opacity: 1;
 }
