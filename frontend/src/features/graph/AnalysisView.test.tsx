@@ -8,13 +8,21 @@ import { TEST_GRAPH } from "./testGraph";
 
 vi.mock("../../api/client", async (importOriginal) => {
   const original = await importOriginal<typeof import("../../api/client")>();
-  return { ...original, api: { graph: vi.fn(), metadata: vi.fn() } };
+  return { ...original, api: { graph: vi.fn(), metadata: vi.fn(), variants: vi.fn(), conformance: vi.fn() } };
 });
 
 // Cytoscape benötigt ein echtes Canvas; im Test genügt eine Attrappe mit Klick-Schaltflächen
 vi.mock("./ProcessGraph", () => ({
-  ProcessGraph: ({ onSelect, settings }: { onSelect: (s: Selection) => void; settings: { metric: string } }) => (
-    <div data-testid="graph" data-metric={settings.metric}>
+  ProcessGraph: ({
+    onSelect,
+    settings,
+    highlight,
+  }: {
+    onSelect: (s: Selection) => void;
+    settings: { metric: string };
+    highlight?: { edges: Set<string> } | null;
+  }) => (
+    <div data-testid="graph" data-metric={settings.metric} data-highlighted-edges={highlight ? [...highlight.edges].sort().join(",") : ""}>
       <button onClick={() => onSelect({ kind: "node", id: "a0" })}>Knoten wählen</button>
       <button onClick={() => onSelect({ kind: "edge", id: "e1" })}>Kante wählen</button>
     </div>
@@ -228,5 +236,41 @@ describe("AnalysisView – Filterbereich", () => {
       await vi.advanceTimersByTimeAsync(RECALC_DELAY_MS);
     });
     expect(titles()).toEqual(expected);
+  });
+});
+
+describe("AnalysisView – Reiter", () => {
+  it("hebt eine Variante aus der Übersicht im Graphen hervor", async () => {
+    const variant = {
+      id: "v1", rank: 2, activities: ["Bestellung", "Backen"], cases: 4, share: 0.4,
+      cumulative_share: 1, mean_duration: 600, median_duration: 600,
+    };
+    mocked.variants.mockResolvedValue({ variants: [variant], total_cases: 10 });
+    await renderView();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Varianten" }));
+    await act(async () => {
+      await vi.runOnlyPendingTimersAsync();
+    });
+    expect(screen.queryByTestId("graph")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Im Graphen zeigen" }));
+
+    expect(screen.getByRole("tab", { name: "Prozessgraph" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Variante 2 ist hervorgehoben (4 Fälle).")).toBeInTheDocument();
+    expect(screen.getByTestId("graph")).toHaveAttribute("data-highlighted-edges", "e0,e1,e2");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hervorhebung aufheben" }));
+    expect(screen.getByTestId("graph")).toHaveAttribute("data-highlighted-edges", "");
+  });
+
+  it("übergibt die Filter auch an den Soll-/Ist-Vergleich", async () => {
+    mocked.conformance.mockResolvedValue({ reference: null, comparisons: [], total_cases: 0, conforming_cases: 0, mean_similarity: 0 });
+    await renderView();
+    fireEvent.click(screen.getByRole("tab", { name: "Soll-/Ist-Vergleich" }));
+    await act(async () => {
+      await vi.runOnlyPendingTimersAsync();
+    });
+    expect(mocked.conformance).toHaveBeenCalledWith("s1", [], null, expect.anything());
+    expect(screen.getByRole("heading", { name: /Soll-\/Ist-Vergleich/ })).toBeInTheDocument();
   });
 });

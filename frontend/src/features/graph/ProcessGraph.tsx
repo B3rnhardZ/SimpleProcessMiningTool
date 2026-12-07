@@ -3,7 +3,7 @@ import dagre from "cytoscape-dagre";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { GraphResponse } from "../../api/types";
 import { formatDuration, formatNumber, formatPercent } from "../../utils/format";
-import { GRAPH_COLORS, toEdgeData, toNodeData, type MetricSettings, type Selection } from "./graphModel";
+import { GRAPH_COLORS, toEdgeData, toNodeData, type Highlight, type MetricSettings, type Selection } from "./graphModel";
 
 cytoscape.use(dagre);
 
@@ -39,6 +39,8 @@ interface Props {
   settings: MetricSettings;
   selection: Selection;
   onSelect: (selection: Selection) => void;
+  /** Pfad einer Variante hervorheben; alle übrigen Elemente werden abgeblendet */
+  highlight?: Highlight | null;
   ref?: Ref<ProcessGraphHandle>;
 }
 
@@ -112,6 +114,17 @@ const STYLE: StylesheetJson = [
     selector: "edge:selected",
     style: { "line-color": GRAPH_COLORS.selected, "target-arrow-color": GRAPH_COLORS.selected },
   },
+  { selector: ".faded", style: { opacity: 0.15 } },
+  {
+    selector: "edge.highlighted",
+    style: {
+      "line-color": GRAPH_COLORS.selected,
+      "target-arrow-color": GRAPH_COLORS.selected,
+      width: 5,
+      "z-index": 10,
+    },
+  },
+  { selector: "node.highlighted", style: { "border-width": 3, "border-color": GRAPH_COLORS.selected } },
 ];
 
 function hoverLines(graph: GraphResponse, kind: "node" | "edge", id: string): string[] {
@@ -134,7 +147,7 @@ function hoverLines(graph: GraphResponse, kind: "node" | "edge", id: string): st
 }
 
 /** Interaktiver Prozessgraph (Zoomen, Verschieben, Hover, Auswahl). */
-export function ProcessGraph({ graph, settings, selection, onSelect, ref }: Props) {
+export function ProcessGraph({ graph, settings, selection, onSelect, highlight = null, ref }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
   const graphRef = useRef(graph);
@@ -217,6 +230,22 @@ export function ProcessGraph({ graph, settings, selection, onSelect, ref }: Prop
     cy.elements().unselect();
     if (selection) cy.getElementById(selection.id).select();
   }, [selection, graph]);
+
+  // Variantenpfad hervorheben
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cy) return;
+    cy.batch(() => {
+      cy.elements().removeClass("faded highlighted");
+      if (!highlight) return;
+      cy.nodes().forEach((node) => {
+        node.addClass(highlight.nodes.has(node.id()) ? "highlighted" : "faded");
+      });
+      cy.edges().forEach((edge) => {
+        edge.addClass(highlight.edges.has(edge.id()) ? "highlighted" : "faded");
+      });
+    });
+  }, [highlight, graph]);
 
   return (
     <div className="process-graph">

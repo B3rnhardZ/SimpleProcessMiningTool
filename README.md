@@ -11,8 +11,7 @@ Ein einfaches, webbasiertes Process-Mining-Werkzeug, das **Schülerinnen und Sch
 Einsteigern** das Thema Process Mining praktisch näherbringt: Event-Log als CSV hochladen,
 Spalten zuordnen und den entdeckten Prozess interaktiv als Graph erkunden.
 
-> Status: in Entwicklung (MVP). CSV-Import, interaktiver Prozessgraph und Filter sind fertig;
-> Variantenübersicht und Soll-/Ist-Vergleich folgen.
+> Status: MVP-Funktionsumfang vollständig umgesetzt.
 
 ## Funktionen (MVP)
 
@@ -21,7 +20,8 @@ Spalten zuordnen und den entdeckten Prozess interaktiv als Graph erkunden.
 - ✅ Interaktiver Prozessgraph (Directly-Follows-Graph) mit Detailgrad-Reglern, Umschaltung
   Häufigkeit/Dauer und Detailbereich
 - ✅ Filter (Zeitraum, Varianten, Aktivitäten, Start-/Endaktivität, Falldauer, Attribute)
-- ⏳ Variantenübersicht und einfacher Soll-/Ist-Vergleich gegen eine Referenzvariante
+- ✅ Variantenübersicht (mit Hervorhebung im Graphen und Übernahme als Filter) und einfacher
+  Soll-/Ist-Vergleich gegen eine frei wählbare Referenzvariante
 - ✅ Deutsche Oberfläche mit Erklärungen zu allen Fachbegriffen
 
 Keine Anmeldung, keine dauerhafte Speicherung: Hochgeladene Daten liegen nur im

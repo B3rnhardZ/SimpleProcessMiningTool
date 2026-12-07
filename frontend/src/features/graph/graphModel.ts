@@ -127,6 +127,32 @@ export function toEdgeData(graph: GraphResponse, settings: MetricSettings): Edge
   });
 }
 
+export interface Highlight {
+  nodes: Set<string>;
+  edges: Set<string>;
+  /** Übergänge der Variante, die im aktuellen Graphen nicht zu sehen sind (Regler, Projektion) */
+  hiddenTransitions: number;
+}
+
+/** Knoten und Kanten, die den Pfad einer Variante im Graphen bilden (Start → … → Ende). */
+export function variantHighlight(graph: GraphResponse, activities: string[]): Highlight {
+  const idByLabel = new Map(graph.nodes.filter((n) => n.type === "activity").map((n) => [n.label, n.id]));
+  const start = graph.nodes.find((n) => n.type === "start")?.id;
+  const end = graph.nodes.find((n) => n.type === "end")?.id;
+  const edgeByPair = new Map(graph.edges.map((e) => [`${e.source}→${e.target}`, e.id]));
+
+  const path = [start, ...activities.map((a) => idByLabel.get(a)), end];
+  const nodes = new Set(path.filter((id): id is string => id !== undefined));
+  const edges = new Set<string>();
+  let hidden = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    const edge = path[i] && path[i + 1] ? edgeByPair.get(`${path[i]}→${path[i + 1]}`) : undefined;
+    if (edge) edges.add(edge);
+    else hidden += 1;
+  }
+  return { nodes, edges, hiddenTransitions: hidden };
+}
+
 /** Vorgänger und Nachfolger eines Knotens mit Häufigkeiten, häufigste zuerst. */
 export function neighbours(graph: GraphResponse, nodeId: string) {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));

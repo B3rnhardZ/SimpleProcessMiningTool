@@ -60,3 +60,21 @@ describe("formatDuration", () => {
     expect(formatDuration(seconds)).toBe(text);
   });
 });
+
+describe("variantHighlight", () => {
+  it("markiert den Pfad Start → Aktivitäten → Ende", async () => {
+    const { variantHighlight } = await import("./graphModel");
+    const h = variantHighlight(TEST_GRAPH, ["Bestellung", "Backen"]);
+    expect([...h.nodes].sort()).toEqual(["a0", "a1", "end", "start"]);
+    expect([...h.edges].sort()).toEqual(["e0", "e1", "e2"]);
+    expect(h.hiddenTransitions).toBe(0);
+  });
+
+  it("zählt Übergänge, die im Graphen nicht vorhanden sind", async () => {
+    const { variantHighlight } = await import("./graphModel");
+    // Backen → Bestellung gibt es nicht; „Versand“ ist ausgeblendet
+    const h = variantHighlight(TEST_GRAPH, ["Bestellung", "Backen", "Bestellung", "Versand"]);
+    expect(h.hiddenTransitions).toBe(3);
+    expect(h.edges.has("e0")).toBe(true);
+  });
+});
