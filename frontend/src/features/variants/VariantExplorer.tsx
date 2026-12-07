@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { api } from "../../api/client";
 import type { FilterSpec, GraphParams, VariantInfo } from "../../api/types";
-import { ActivityChip, ActivitySequence } from "../../components/ActivityChip";
 import { InfoTooltip } from "../../components/InfoTooltip";
 import { ErrorMessage } from "../../components/Notices";
 import { texts } from "../../texts/de";
 import { formatDuration, formatNumber, formatPercent } from "../../utils/format";
 import { useRemote } from "../../utils/useRemote";
-import { MetricToggle } from "../graph/GraphControls";
 import {
   addedElements,
   diffGraphs,
@@ -35,6 +33,12 @@ interface Props {
   sessionId: string;
   /** Allgemeine Filter (wirken auf Liste und Graph) */
   filters: FilterSpec[];
+  /** Häufigkeit/Dauer; wird in der Werkzeugleiste der Analyseansicht gewählt */
+  settings: MetricSettings;
+  /** Zugriff auf den Graphen (z. B. für „Ansicht zurücksetzen“ in der Werkzeugleiste) */
+  graphRef?: RefObject<ProcessGraphHandle | null>;
+  /** Meldet, ob gerade ein Graph angezeigt wird */
+  onGraphShown?: (shown: boolean) => void;
 }
 
 interface Change {
@@ -77,16 +81,14 @@ export function describeChange(change: Change): string[] {
   return lines;
 }
 
-export function VariantExplorer({ sessionId, filters }: Props) {
+export function VariantExplorer({ sessionId, filters, settings, graphRef, onGraphShown }: Props) {
   const list = useRemote((signal) => api.variants(sessionId, filters, { signal }), [sessionId, filters]);
   const [selected, setSelected] = useState<string[]>([]);
-  const [settings, setSettings] = useState<MetricSettings>({ metric: "frequency", durationStat: "median" });
   const [hovered, setHovered] = useState<VariantInfo | null>(null);
   const [change, setChange] = useState<Change | null>(null);
   const initialized = useRef(false);
   // Graph vor der ersten noch nicht ausgewerteten Änderung (mehrere schnelle Klicks werden gesammelt)
   const pending = useRef<{ baseline: GraphSignature | null; added: VariantInfo[]; removed: VariantInfo[] } | null>(null);
-  const graphRef = useRef<ProcessGraphHandle>(null);
 
   const variants = list.data?.variants ?? [];
 
@@ -159,19 +161,14 @@ export function VariantExplorer({ sessionId, filters }: Props) {
   const maxShare = variants[0]?.share ?? 1;
   const showGraph = selected.length > 0 && graph !== null && graph.stats.cases > 0;
 
+  useEffect(() => {
+    onGraphShown?.(showGraph);
+  }, [showGraph, onGraphShown]);
+
   return (
     <div className="explorer">
       {/* Graph links, Variantenliste rechts */}
       <section className="explorer__graph-column" aria-label={t.graphLabel}>
-        <div className="explorer__graph-header">
-          <h3>{t.graphHeading}</h3>
-          <div className="analysis__actions">
-            <MetricToggle settings={settings} onChange={setSettings} />
-            <button type="button" className="button" onClick={() => graphRef.current?.fit()} disabled={!showGraph}>
-              {texts.graph.resetView}
-            </button>
-          </div>
-        </div>
         <ErrorMessage message={error} />
         {/* Oberhalb des Graphen, damit der Hinweis nichts verdeckt */}
         {change && showGraph && (
@@ -241,19 +238,15 @@ export function VariantExplorer({ sessionId, filters }: Props) {
                       <span style={{ width: `${(v.share / maxShare) * 100}%` }} />
                     </span>
                     <span className="variant-row__share">{formatPercent(v.share)}</span>
-                    <span className="muted">{t.cases(formatNumber(v.cases))}</span>
-                    <span className="muted" title={t.cumulativeHelp}>
-                      {t.cumulative(formatPercent(v.cumulative_share))}
-                    </span>
-                    <span className="muted">
+                  </div>
+                  {/* Die Aktivitätenfolge zeigt der Graph (Hervorhebung beim Überfahren) */}
+                  <div className="variant-row__details muted">
+                    <span>{t.cases(formatNumber(v.cases))}</span>
+                    <span title={t.cumulativeHelp}>{t.cumulative(formatPercent(v.cumulative_share))}</span>
+                    <span>
                       {t.duration}: {formatDuration(v.median_duration)}
                     </span>
                   </div>
-                  <ActivitySequence>
-                    {v.activities.map((a, i) => (
-                      <ActivityChip key={i} activity={a} />
-                    ))}
-                  </ActivitySequence>
                   {preview && (
                     <p className="variant-row__preview">
                       {preview.activities + preview.paths === 0

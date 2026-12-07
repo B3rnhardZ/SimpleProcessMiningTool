@@ -254,7 +254,6 @@ export const texts = {
     heading: "Varianten",
     listLabel: "Liste der Varianten",
     graphLabel: "Graph der ausgewählten Varianten",
-    graphHeading: "Graph der ausgewählten Varianten",
     summary: (variants: string, cases: string) => `${variants} Varianten in ${cases} Fällen.`,
     coverage: (n: number, percent: string) =>
       n === 1 ? `Die häufigste Variante deckt ${percent} der Fälle ab.` : `Die Top ${n} Varianten decken ${percent} der Fälle ab.`,

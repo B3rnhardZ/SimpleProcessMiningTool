@@ -67,7 +67,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
   font-size: var(--font-size-sm);
 }
 
@@ -95,6 +95,13 @@
 .variant-row__share {
   min-width: 36px;
   font-weight: 600;
+}
+
+.variant-row__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
 }
 
 .variant-row__show {
@@ -193,6 +200,27 @@
 
 /* --- Varianten-Explorer (geteilte Ansicht) ------------------------------- */
 
+/* Schmale Liste: Variante, Balken und Anteil bleiben in einer Zeile */
+.explorer .variant-row__stats {
+  flex-wrap: nowrap;
+}
+
+.explorer .variant-row__rank {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.explorer .variant-row__bar {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 40px;
+  max-width: 140px;
+}
+
+.explorer .variant-row__share {
+  text-align: right;
+}
+
 .explorer {
   display: flex;
   flex: 1;
@@ -202,8 +230,8 @@
 }
 
 .explorer__list {
-  flex: 0 0 40%;
-  min-width: 320px;
+  flex: 0 0 340px;
+  min-width: 300px;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -232,19 +260,6 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-}
-
-.explorer__graph-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.explorer__graph-header h3 {
-  margin: 0;
-  font-size: var(--font-size-md);
 }
 
 .explorer__graph {
