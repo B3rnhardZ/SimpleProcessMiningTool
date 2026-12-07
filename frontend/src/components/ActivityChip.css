@@ -1,0 +1,70 @@
+.activity-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-sequence li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.activity-sequence li + li::before {
+  content: "→";
+  margin-right: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.activity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 220px;
+  padding: 1px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.activity-chip__marker {
+  font-weight: 700;
+}
+
+/* Soll-/Ist-Vergleich: Übereinstimmung grün, Abweichungen in Warnfarben */
+.activity-chip--match {
+  border-color: #9fd8b3;
+}
+
+.activity-chip--missing {
+  border: 1px dashed var(--color-danger);
+  background: #fdecec;
+  color: var(--color-danger);
+  text-decoration: line-through;
+}
+
+.activity-chip--extra {
+  border-color: var(--color-warning);
+  background: #fdf3e4;
+  color: #9a5a05;
+}
+
+.activity-chip--repeated {
+  border-color: var(--color-warning);
+  background: #fff7d6;
+  color: #8a6400;
+}
+
+.activity-chip--swapped {
+  border-color: #8b5cf6;
+  background: #f1ebfe;
+  color: #5b21b6;
+}

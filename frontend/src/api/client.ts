@@ -3,6 +3,7 @@
 import type {
   CaseAttributeAnalysisResponse,
   CaseAttributeConfigResponse,
+  ConformanceResponse,
   CsvFormat,
   EventLogAnalysisResponse,
   EventLogConfigResponse,
@@ -11,6 +12,7 @@ import type {
   GraphParams,
   GraphResponse,
   LogMetadata,
+  VariantsResponse,
 } from "./types";
 
 const API_BASE = "/api";
@@ -108,4 +110,18 @@ export const api = {
     request<GraphResponse>(`${session(sessionId)}/graph`, { ...json("POST", { params, filters }), ...init }),
 
   metadata: (sessionId: string) => request<LogMetadata>(`${session(sessionId)}/metadata`),
+
+  variants: (sessionId: string, filters: FilterSpec[], init?: Pick<RequestInit, "signal">) =>
+    request<VariantsResponse>(`${session(sessionId)}/variants`, { ...json("POST", { filters }), ...init }),
+
+  conformance: (
+    sessionId: string,
+    filters: FilterSpec[],
+    referenceVariantId: string | null,
+    init?: Pick<RequestInit, "signal">,
+  ) =>
+    request<ConformanceResponse>(`${session(sessionId)}/conformance`, {
+      ...json("POST", { filters, reference_variant_id: referenceVariantId }),
+      ...init,
+    }),
 };

@@ -230,6 +230,54 @@ export const texts = {
       none: "Dieses Event-Log hat keine Attribute zum Filtern.",
     },
   },
+  tabs: {
+    label: "Ansicht",
+    graph: "Prozessgraph",
+    variants: "Varianten",
+    conformance: "Soll-/Ist-Vergleich",
+  },
+  variants: {
+    heading: "Varianten",
+    summary: (variants: string, cases: string) => `${variants} Varianten in ${cases} Fällen.`,
+    coverage: (n: number, percent: string) =>
+      n === 1 ? `Die häufigste Variante deckt ${percent} der Fälle ab.` : `Die Top ${n} Varianten decken ${percent} der Fälle ab.`,
+    rank: (rank: number) => `Variante ${rank}`,
+    cases: (n: string) => `${n} Fälle`,
+    cumulative: (percent: string) => `kumuliert ${percent}`,
+    cumulativeHelp: "Anteil der Fälle, die zu dieser oder einer häufigeren Variante gehören",
+    duration: "Durchlaufzeit (Median)",
+    steps: (n: number) => (n === 1 ? "1 Schritt" : `${n} Schritte`),
+    showInGraph: "Im Graphen zeigen",
+    select: (rank: number) => `Variante ${rank} auswählen`,
+    applyFilter: (n: number) => (n === 0 ? "Varianten auswählen, um zu filtern" : `Als Filter übernehmen (${n})`),
+    highlighted: (rank: number, cases: string) => `Variante ${rank} ist hervorgehoben (${cases} Fälle).`,
+    hiddenTransitions:
+      "Einige Übergänge dieser Variante sind gerade ausgeblendet – ziehe die Regler „Aktivitäten“ und „Pfade“ hoch, um sie zu sehen.",
+    clearHighlight: "Hervorhebung aufheben",
+  },
+  conformance: {
+    heading: "Soll-/Ist-Vergleich",
+    intro:
+      "Wähle eine Variante als Soll-Prozess (Referenz). Alle anderen Varianten werden damit verglichen: " +
+      "Welche Schritte fehlen, welche kommen hinzu, was passiert in anderer Reihenfolge oder mehrfach?",
+    reference: "Referenzvariante (Soll-Prozess)",
+    referenceHeading: "Soll-Prozess",
+    conforming: "Fälle genau wie Soll",
+    meanSimilarity: "Ø Übereinstimmung",
+    deviating: "Abweichende Varianten",
+    legend: "Legende",
+    listHeading: "Abweichende Varianten",
+    similarity: (percent: string) => `${percent} Übereinstimmung`,
+    showSteps: "Vergleich anzeigen",
+    hideSteps: "Vergleich ausblenden",
+    kinds: {
+      match: "wie Soll",
+      missing: "Fehlt",
+      extra: "Zusätzlich",
+      repeated: "Wiederholt",
+      swapped: "Andere Reihenfolge",
+    },
+  },
   details: {
     heading: "Details",
     empty: "Klicke auf eine Aktivität oder einen Pfeil, um Details zu sehen.",
@@ -291,6 +339,23 @@ export const texts = {
     filter:
       "Filter grenzen die betrachteten Fälle ein. Der Prozessgraph zeigt dann nur noch diese Fälle. " +
       "Mehrere Filter wirken zusammen: Ein Fall muss alle erfüllen.",
+    conformance:
+      "Conformance Checking prüft, ob die Wirklichkeit dem geplanten Ablauf (Soll-Prozess) entspricht. " +
+      "Hier dient eine Variante als Soll; alle anderen werden Schritt für Schritt damit verglichen.",
+    reference:
+      "Die Referenz ist der Ablauf, so wie er sein sollte. Standardmäßig ist es die häufigste Variante – " +
+      "du kannst aber jede andere wählen.",
+    conforming: "Anzahl der Fälle, die genau dieselben Schritte in derselben Reihenfolge wie der Soll-Prozess haben.",
+    similarity:
+      "Wie ähnlich ist eine Variante dem Soll-Prozess? 100 % = identisch, 0 % = kein gemeinsamer Schritt. " +
+      "Der Durchschnitt ist nach der Anzahl der Fälle gewichtet.",
+    deviationKinds: {
+      match: "Dieser Schritt stimmt mit dem Soll-Prozess überein.",
+      missing: "Dieser Schritt kommt im Soll-Prozess vor, fehlt aber in der Variante.",
+      extra: "Diesen Schritt gibt es im Soll-Prozess gar nicht.",
+      repeated: "Dieser Schritt kommt öfter vor als im Soll-Prozess, z. B. weil etwas wiederholt werden musste.",
+      swapped: "Dieser Schritt kommt gleich oft vor, aber an einer anderen Stelle im Ablauf.",
+    },
     attributeScope:
       "Ganze Fälle: Es bleiben alle Ereignisse der Fälle, in denen der Wert mindestens einmal vorkommt. " +
       "Nur Ereignisse: Es bleiben nur die Ereignisse mit diesem Wert.",

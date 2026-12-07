@@ -221,3 +221,52 @@ export interface LogMetadata {
   variants: number;
   attributes: AttributeMetadata[];
 }
+
+// --- Varianten und Soll-/Ist-Vergleich -----------------------------------------
+
+export interface VariantInfo {
+  id: string;
+  rank: number;
+  activities: string[];
+  cases: number;
+  share: number;
+  cumulative_share: number;
+  /** Durchlaufzeit der Fälle dieser Variante in Sekunden */
+  mean_duration: number;
+  median_duration: number;
+}
+
+export interface VariantsResponse {
+  variants: VariantInfo[];
+  total_cases: number;
+}
+
+export type StepKind = "match" | "missing" | "extra" | "repeated" | "swapped";
+
+export interface AlignmentStep {
+  kind: StepKind;
+  activity: string;
+}
+
+export interface Deviations {
+  missing: string[];
+  extra: string[];
+  repeated: string[];
+  swapped: string[];
+}
+
+export interface VariantComparison {
+  variant: VariantInfo;
+  similarity: number;
+  is_reference: boolean;
+  steps: AlignmentStep[];
+  deviations: Deviations;
+}
+
+export interface ConformanceResponse {
+  reference: VariantInfo | null;
+  comparisons: VariantComparison[];
+  total_cases: number;
+  conforming_cases: number;
+  mean_similarity: number;
+}

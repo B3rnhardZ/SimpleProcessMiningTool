@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import graph, health, imports, sessions
+from app.api import graph, health, imports, sessions, variants
 from app.config import Settings, get_settings
 from app.services.csv_import import CsvImportError
 from app.services.filters import FilterError
@@ -85,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router, prefix="/api")
     app.include_router(imports.router, prefix="/api")
     app.include_router(graph.router, prefix="/api")
+    app.include_router(variants.router, prefix="/api")
     app.include_router(sessions.router, prefix="/api")
     return app
 
