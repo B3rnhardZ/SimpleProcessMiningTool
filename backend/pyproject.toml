@@ -26,5 +26,9 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["app*"]
 
+# Mitgelieferte Beispieldatensätze (CR-2)
+[tool.setuptools.package-data]
+"app.examples" = ["*.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, Upload
 
 from app.api.dependencies import get_store, require_session
 from app.config import Settings
+from app.examples import Example, UnknownExampleError, get_example, read_file
 from app.models.imports import (
     AttributeInfoModel,
     CaseAttributeAnalysisResponse,
@@ -18,6 +19,7 @@ from app.models.imports import (
     EventLogAnalysisResponse,
     EventLogConfigRequest,
     EventLogConfigResponse,
+    ExampleRequest,
     FormatRequest,
     ImportNoticeModel,
     LogSummaryModel,
@@ -43,6 +45,7 @@ PREVIEW_ROWS = 20
 EVENT_FILE = "event_file"
 EVENT_LOG = "event_log"
 CASE_FILE = "case_file"
+EXAMPLE = "example"
 
 
 def _settings(request: Request) -> Settings:
@@ -132,6 +135,13 @@ def _require_case_file(session: Session) -> tuple[str, bytes]:
     return file
 
 
+def _example(example_id: str) -> Example:
+    try:
+        return get_example(example_id)
+    except UnknownExampleError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dieses Beispiel gibt es nicht.") from None
+
+
 # --- Event-Log --------------------------------------------------------------
 
 
@@ -145,6 +155,20 @@ def upload_event_log(
     table = parse_csv(data, max_rows=settings.max_rows)
     session = store.create()
     session.data[EVENT_FILE] = (name, data)
+    return _event_analysis(session, table)
+
+
+@router.post("/from-example", response_model=EventLogAnalysisResponse, status_code=status.HTTP_201_CREATED)
+def event_log_from_example(
+    body: ExampleRequest, request: Request, store: SessionStore = Depends(get_store)
+) -> EventLogAnalysisResponse:
+    """Mitgeliefertes Beispiel laden; es wird genau wie ein Upload behandelt (CR-2)."""
+    example = _example(body.example_id)
+    data = read_file(example.event_file)
+    table = parse_csv(data, max_rows=_settings(request).max_rows)
+    session = store.create()
+    session.data[EVENT_FILE] = (example.event_file, data)
+    session.data[EXAMPLE] = example.id
     return _event_analysis(session, table)
 
 
@@ -200,6 +224,23 @@ def upload_case_attributes(
     table = parse_csv(data, max_rows=settings.max_rows)
     session.data[CASE_FILE] = (name, data)
     return _case_analysis(name, table, log)
+
+
+@router.post("/{session_id}/case-attributes/from-example", response_model=CaseAttributeAnalysisResponse)
+def case_attributes_from_example(request: Request, session: Session = Depends(require_session)) -> CaseAttributeAnalysisResponse:
+    """Fallattribute des Beispiels laden – nur, wenn das Event-Log selbst aus dem Beispiel stammt."""
+    log = _require_event_log(session)
+    example_id = session.data.get(EXAMPLE)
+    example = get_example(example_id) if example_id else None
+    if example is None or example.case_file is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Beispiel-Fallattribute gibt es nur, wenn auch das Event-Log aus dem Beispiel stammt.",
+        )
+    data = read_file(example.case_file)
+    table = parse_csv(data, max_rows=_settings(request).max_rows)
+    session.data[CASE_FILE] = (example.case_file, data)
+    return _case_analysis(example.case_file, table, log)
 
 
 @router.post("/{session_id}/case-attributes/preview", response_model=CaseAttributeAnalysisResponse)

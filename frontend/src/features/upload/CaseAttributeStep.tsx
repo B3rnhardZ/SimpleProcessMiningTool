@@ -5,6 +5,7 @@ import type {
   CaseAttributeConfigResponse,
   CsvFormat,
   EventLogConfigResponse,
+  ExampleInfo,
   LogSummary,
 } from "../../api/types";
 import { Field } from "../../components/Field";
@@ -12,14 +13,16 @@ import { InfoTooltip } from "../../components/InfoTooltip";
 import { ErrorMessage, NoticeList } from "../../components/Notices";
 import { texts } from "../../texts/de";
 import { formatNumber, formatPercent } from "../../utils/format";
-import { FileDropzone } from "./FileDropzone";
 import { FormatSettings } from "./FormatSettings";
 import { LogSummaryView } from "./LogSummaryView";
 import { PreviewTable } from "./PreviewTable";
+import { SourceChoice } from "./SourceChoice";
 
 interface Props {
   sessionId: string;
   eventResult: EventLogConfigResponse;
+  /** Beispiel, aus dem das Event-Log stammt; nur dann gibt es Beispiel-Fallattribute */
+  example?: ExampleInfo | null;
   onDone: (summary: LogSummary) => void;
   onCancel: () => void;
 }
@@ -27,7 +30,7 @@ interface Props {
 const t = texts.caseAttributes;
 const errorText = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
-export function CaseAttributeStep({ sessionId, eventResult, onDone, onCancel }: Props) {
+export function CaseAttributeStep({ sessionId, eventResult, example = null, onDone, onCancel }: Props) {
   const [analysis, setAnalysis] = useState<CaseAttributeAnalysisResponse | null>(null);
   const [caseIdColumn, setCaseIdColumn] = useState<string>("");
   const [applied, setApplied] = useState<CaseAttributeConfigResponse | null>(null);
@@ -53,6 +56,7 @@ export function CaseAttributeStep({ sessionId, eventResult, onDone, onCancel }: 
   };
 
   const upload = (file: File) => run(async () => showAnalysis(await api.uploadCaseAttributes(sessionId, file)));
+  const chooseExample = () => run(async () => showAnalysis(await api.caseAttributesFromExample(sessionId)));
 
   const changeFormat = (format: CsvFormat) =>
     run(async () => showAnalysis(await api.previewCaseAttributes(sessionId, format)));
@@ -90,7 +94,17 @@ export function CaseAttributeStep({ sessionId, eventResult, onDone, onCancel }: 
       </h2>
       <p className="muted">{t.intro}</p>
 
-      {!analysis && <FileDropzone onFile={upload} busy={busy} />}
+      {!analysis && (
+        <SourceChoice
+          ownHeading={t.own}
+          onFile={upload}
+          examples={example ? [example] : []}
+          onExample={chooseExample}
+          exampleHeading={texts.examples.caseHeading}
+          exampleIntro={(e) => texts.examples.caseIntro(e.title)}
+          busy={busy}
+        />
+      )}
 
       {analysis && (
         <>

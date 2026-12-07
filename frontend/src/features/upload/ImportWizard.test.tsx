@@ -6,6 +6,7 @@ import type {
   ColumnInfo,
   EventLogAnalysisResponse,
   EventLogConfigResponse,
+  ExampleInfo,
   LogSummary,
 } from "../../api/types";
 import { api } from "../../api/client";
@@ -18,7 +19,10 @@ vi.mock("../../api/client", async (importOriginal) => {
     api: {
       health: vi.fn().mockResolvedValue({ status: "ok" }),
       deleteSession: vi.fn().mockResolvedValue(undefined),
+      examples: vi.fn(),
       uploadEventLog: vi.fn(),
+      eventLogFromExample: vi.fn(),
+      caseAttributesFromExample: vi.fn(),
       previewEventLog: vi.fn(),
       configureEventLog: vi.fn(),
       uploadCaseAttributes: vi.fn(),
@@ -112,8 +116,16 @@ async function goToCaseAttributes() {
   await screen.findByText("Import erfolgreich");
 }
 
+const PIZZERIA: ExampleInfo = {
+  id: "pizzeria",
+  title: "Pizzeria",
+  description: "Bestellungen einer Pizzeria · 1.998 Fälle · 17.297 Ereignisse",
+  has_case_attributes: true,
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
+  mocked.examples.mockResolvedValue([PIZZERIA]);
 });
 
 afterEach(() => {
@@ -195,6 +207,67 @@ describe("ImportWizard", () => {
     await goToMapping();
     fireEvent.click(screen.getByRole("button", { name: "Neue Datei laden" }));
     expect(mocked.deleteSession).toHaveBeenCalledWith("s1");
-    expect(await screen.findByText("Event-Log hochladen")).toBeInTheDocument();
+    expect(await screen.findByText("Event-Log laden")).toBeInTheDocument();
+  });
+
+  it("lädt das Beispiel im Hintergrund und zeigt danach die Spaltenzuordnung", async () => {
+    render(<ImportWizard onComplete={vi.fn()} />);
+    mocked.eventLogFromExample.mockResolvedValue(UPLOAD);
+    expect(await screen.findByText(PIZZERIA.description)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Datei auswählen" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Pizzeria verwenden" }));
+    await screen.findByRole("heading", { name: /Spalten zuordnen/ });
+    expect(mocked.eventLogFromExample).toHaveBeenCalledWith("pizzeria");
+    // Nichts wird automatisch bestätigt
+    expect(mocked.configureEventLog).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^Fall-ID/)).toHaveValue("Fall_ID");
+  });
+
+  it("bietet nach dem Beispiel auch die Beispiel-Fallattribute an", async () => {
+    const onComplete = vi.fn();
+    render(<ImportWizard onComplete={onComplete} />);
+    mocked.eventLogFromExample.mockResolvedValue(UPLOAD);
+    fireEvent.click(await screen.findByRole("button", { name: "Pizzeria verwenden" }));
+    await screen.findByRole("heading", { name: /Spalten zuordnen/ });
+    mocked.configureEventLog.mockResolvedValue(CONFIG);
+    fireEvent.click(screen.getByRole("button", { name: "Weiter" }));
+    await screen.findByText("Import erfolgreich");
+
+    expect(screen.getByText("Beispiel-Fallattribute verwenden")).toBeInTheDocument();
+    mocked.caseAttributesFromExample.mockResolvedValue(CASE_ANALYSIS);
+    fireEvent.click(screen.getByRole("button", { name: "Pizzeria verwenden" }));
+    const select = await screen.findByLabelText(/^Spalte mit der Fall-ID/);
+    expect(mocked.caseAttributesFromExample).toHaveBeenCalledWith("s1");
+    expect(select).toHaveValue("Fall_ID");
+    expect(mocked.configureCaseAttributes).not.toHaveBeenCalled();
+  });
+
+  it("bietet Beispiel-Fallattribute bei einer eigenen Datei nicht an", async () => {
+    render(<ImportWizard onComplete={vi.fn()} />);
+    await screen.findByText(PIZZERIA.description);
+    await goToCaseAttributes();
+    expect(screen.queryByText("Beispiel-Fallattribute verwenden")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pizzeria verwenden" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("file-input")).toBeInTheDocument();
+  });
+
+  it("behält das Upload-Feld, wenn die Beispielliste erst später eintrifft", async () => {
+    let resolve: (list: ExampleInfo[]) => void = () => undefined;
+    mocked.examples.mockReturnValue(new Promise((r) => (resolve = r)));
+    render(<ImportWizard onComplete={vi.fn()} />);
+    const input = screen.getByTestId("file-input");
+    resolve([PIZZERIA]);
+    await screen.findByText(PIZZERIA.description);
+    // Dasselbe Element wie vorher – eine gerade gewählte Datei geht nicht verloren
+    expect(screen.getByTestId("file-input")).toBe(input);
+  });
+
+  it("zeigt nur den Upload, wenn keine Beispiele verfügbar sind", async () => {
+    mocked.examples.mockRejectedValue(new Error("nicht erreichbar"));
+    render(<ImportWizard onComplete={vi.fn()} />);
+    await vi.waitFor(() => expect(mocked.examples).toHaveBeenCalled());
+    expect(screen.queryByText("Beispiel verwenden")).not.toBeInTheDocument();
+    expect(screen.getByTestId("file-input")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

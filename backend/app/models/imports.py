@@ -10,6 +10,17 @@ Encoding = Literal["utf-8", "cp1252", "iso-8859-1"]
 Delimiter = Literal[";", ",", "\t", "|"]
 
 
+class ExampleInfoModel(BaseModel):
+    id: str
+    title: str
+    description: str
+    has_case_attributes: bool
+
+
+class ExampleRequest(BaseModel):
+    example_id: str
+
+
 class CsvFormatModel(BaseModel):
     encoding: Encoding
     delimiter: Delimiter
