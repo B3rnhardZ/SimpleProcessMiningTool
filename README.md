@@ -20,8 +20,9 @@ Spalten zuordnen und den entdeckten Prozess interaktiv als Graph erkunden.
 - ✅ Interaktiver Prozessgraph (Directly-Follows-Graph) mit Detailgrad-Reglern, Umschaltung
   Häufigkeit/Dauer und Detailbereich
 - ✅ Filter (Zeitraum, Varianten, Aktivitäten, Start-/Endaktivität, Falldauer, Attribute)
-- ✅ Variantenübersicht (mit Hervorhebung im Graphen und Übernahme als Filter) und einfacher
-  Soll-/Ist-Vergleich gegen eine frei wählbare Referenzvariante
+- ✅ Varianten-Explorer: Varianten anhaken und im eigenen Graphen sehen, welche Aktivitäten
+  und Pfade jede weitere Variante hinzufügt (grün markiert)
+- ✅ Einfacher Soll-/Ist-Vergleich gegen eine frei wählbare Referenzvariante
 - ✅ Deutsche Oberfläche mit Erklärungen zu allen Fachbegriffen
 
 Keine Anmeldung, keine dauerhafte Speicherung: Hochgeladene Daten liegen nur im

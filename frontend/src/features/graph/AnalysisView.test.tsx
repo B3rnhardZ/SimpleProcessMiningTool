@@ -29,6 +29,13 @@ vi.mock("./ProcessGraph", () => ({
   ),
 }));
 
+// Der Varianten-Explorer hat eigene Tests; hier genügt ein Platzhalter
+vi.mock("../variants/VariantExplorer", () => ({
+  VariantExplorer: ({ filters }: { filters: unknown[] }) => (
+    <div data-testid="explorer" data-filters={JSON.stringify(filters)} />
+  ),
+}));
+
 const mocked = vi.mocked(api);
 
 const SUMMARY: LogSummary = {
@@ -63,11 +70,13 @@ export const METADATA: LogMetadata = {
   ],
 };
 
+/** Rendert die Ansicht und öffnet den Reiter „Prozessgraph“ (Startansicht ist der Varianten-Explorer). */
 async function renderView() {
   render(<AnalysisView sessionId="s1" summary={SUMMARY} onReset={vi.fn()} />);
   await act(async () => {
     await vi.runOnlyPendingTimersAsync();
   });
+  fireEvent.click(screen.getByRole("tab", { name: "Prozessgraph" }));
 }
 
 beforeEach(() => {
@@ -240,27 +249,30 @@ describe("AnalysisView – Filterbereich", () => {
 });
 
 describe("AnalysisView – Reiter", () => {
-  it("hebt eine Variante aus der Übersicht im Graphen hervor", async () => {
-    const variant = {
-      id: "v1", rank: 2, activities: ["Bestellung", "Backen"], cases: 4, share: 0.4,
-      cumulative_share: 1, mean_duration: 600, median_duration: 600,
-    };
-    mocked.variants.mockResolvedValue({ variants: [variant], total_cases: 10 });
-    await renderView();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Varianten" }));
+  it("beginnt mit dem Varianten-Explorer; Reihenfolge Explorer → Prozessgraph → Soll-/Ist-Vergleich", async () => {
+    render(<AnalysisView sessionId="s1" summary={SUMMARY} onReset={vi.fn()} />);
     await act(async () => {
       await vi.runOnlyPendingTimersAsync();
     });
-    expect(screen.queryByTestId("graph")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Im Graphen zeigen" }));
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Varianten-Explorer",
+      "Prozessgraph",
+      "Soll-/Ist-Vergleich",
+    ]);
+    expect(screen.getByRole("tab", { name: "Varianten-Explorer" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByTestId("explorer")).toBeInTheDocument();
+    // Fallzahlen in der Filterleiste stehen auch im Explorer zur Verfügung
+    expect(screen.getByText("Alle 10 Fälle")).toBeInTheDocument();
+  });
 
-    expect(screen.getByRole("tab", { name: "Prozessgraph" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Variante 2 ist hervorgehoben (4 Fälle).")).toBeInTheDocument();
-    expect(screen.getByTestId("graph")).toHaveAttribute("data-highlighted-edges", "e0,e1,e2");
-
-    fireEvent.click(screen.getByRole("button", { name: "Hervorhebung aufheben" }));
-    expect(screen.getByTestId("graph")).toHaveAttribute("data-highlighted-edges", "");
+  it("gibt die allgemeinen Filter an den Explorer weiter", async () => {
+    render(<AnalysisView sessionId="s1" summary={SUMMARY} onReset={vi.fn()} />);
+    await act(async () => {
+      await vi.runOnlyPendingTimersAsync();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Filter" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Filter anwenden" })[1]);
+    expect(JSON.parse(screen.getByTestId("explorer").dataset.filters!)).toEqual([{ type: "variants", top_n: 2 }]);
   });
 
   it("übergibt die Filter auch an den Soll-/Ist-Vergleich", async () => {

@@ -78,3 +78,44 @@ describe("variantHighlight", () => {
     expect(h.edges.has("e0")).toBe(true);
   });
 });
+
+describe("Graphenvergleich (Varianten-Explorer)", () => {
+  it("erkennt neue und entfernte Aktivitäten und Pfade", async () => {
+    const { diffGraphs, graphSignature, variantSignature } = await import("./graphModel");
+    const before = variantSignature(["Bestellung", "Backen"]);
+    const after = graphSignature(TEST_GRAPH); // Start→Bestellung→Backen→Ende plus Bestellung→Ende
+    const diff = diffGraphs(before, after);
+    expect(diff.addedActivities).toEqual([]);
+    expect(diff.addedPaths).toEqual([{ source: "Bestellung", target: "Ende" }]);
+    expect(diff.removedPaths).toEqual([]);
+    const back = diffGraphs(after, before);
+    expect(back.removedPaths).toEqual([{ source: "Bestellung", target: "Ende" }]);
+  });
+
+  it("findet die neuen Elemente im Graphen", async () => {
+    const { addedElements } = await import("./graphModel");
+    const marked = addedElements(TEST_GRAPH, {
+      addedActivities: ["Backen"],
+      addedPaths: [{ source: "Bestellung", target: "Backen" }, { source: "Backen", target: "Ende" }],
+      removedActivities: [],
+      removedPaths: [],
+    });
+    expect([...marked.nodes]).toEqual(["a1"]);
+    expect([...marked.edges].sort()).toEqual(["e1", "e2"]);
+  });
+
+  it("sagt voraus, was eine Variante hinzufügen würde", async () => {
+    const { graphSignature, previewVariant } = await import("./graphModel");
+    const current = graphSignature(TEST_GRAPH);
+    expect(previewVariant(current, ["Bestellung"])).toEqual({ activities: 0, paths: 0 });
+    // Start → Bestellung (vorhanden) → Versand (neu) → Ende (neu)
+    expect(previewVariant(current, ["Bestellung", "Versand"])).toEqual({ activities: 1, paths: 2 });
+  });
+
+  it("verwechselt eine Aktivität namens „Start“ nicht mit dem Startpunkt", async () => {
+    const { diffGraphs, variantSignature } = await import("./graphModel");
+    const diff = diffGraphs(variantSignature(["A"]), variantSignature(["Start", "A"]));
+    expect(diff.addedActivities).toEqual(["Start"]);
+    expect(diff.addedPaths).toHaveLength(2);
+  });
+});
