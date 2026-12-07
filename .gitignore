@@ -1,0 +1,30 @@
+# Lokale Planungsunterlagen und Beispieldaten (nicht Teil des Repositories)
+SPEZIFIKATION.md
+Beispieldaten/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Umgebung / Editor / OS
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

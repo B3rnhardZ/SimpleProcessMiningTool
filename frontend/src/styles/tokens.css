@@ -1,0 +1,46 @@
+/*
+ * Design-Tokens: zentrale Stelle für Farben, Abstände und Schriftgrößen.
+ * Stil angelehnt an moderne Process-Mining-Werkzeuge (hell, ruhig, eine Akzentfarbe).
+ */
+:root {
+  /* Flächen */
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-header: #1c2434;
+  --color-header-text: #e8ecf3;
+  --color-border: #dde2ea;
+
+  /* Text */
+  --color-text: #1f2633;
+  --color-text-muted: #5e6879;
+
+  /* Akzent und Status */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #e6eefd;
+  --color-success: #16a34a;
+  --color-warning: #ea8a0c;
+  --color-danger: #dc2626;
+
+  /* Typografie */
+  --font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+
+  /* Abstände */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Formen */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+
+  --header-height: 48px;
+}
