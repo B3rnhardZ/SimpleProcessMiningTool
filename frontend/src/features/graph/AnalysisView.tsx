@@ -20,8 +20,8 @@ import "./graph.css";
 
 export { RECALC_DELAY_MS } from "./useGraph";
 
-/** Startwerte: alle Aktivitäten, aber nur die häufigsten Pfade – sonst wird es schnell unübersichtlich */
-export const DEFAULT_PARAMS: GraphParams = { activity_threshold: 1, path_threshold: 0.3 };
+/** Startansicht: genau die häufigste Variante; die Regler blenden weitere Aktivitäten und Pfade ein */
+export const DEFAULT_PARAMS: GraphParams = { activity_threshold: null, path_threshold: null };
 
 type Tab = "variants" | "graph" | "conformance";
 /** Reihenfolge der Reiter; der erste ist die Startansicht */
@@ -185,6 +185,7 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
                 pathThreshold={params.path_threshold}
                 onActivityChange={(v) => setParams((p) => ({ ...p, activity_threshold: v }))}
                 onPathChange={(v) => setParams((p) => ({ ...p, path_threshold: v }))}
+                onTopVariant={() => setParams(DEFAULT_PARAMS)}
                 stats={graph?.stats ?? null}
               />
               <p className="analysis__hint">{t.hint}</p>

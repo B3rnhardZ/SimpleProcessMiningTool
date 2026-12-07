@@ -17,10 +17,11 @@ NodeType = Literal["start", "end", "activity"]
 
 @dataclass(frozen=True)
 class DiscoveryParams:
-    # Anteil der angezeigten Aktivitäten (häufigste zuerst), 0.0–1.0
-    activity_threshold: float = 1.0
-    # Anteil der angezeigten Pfade (häufigste zuerst), 0.0–1.0
-    path_threshold: float = 1.0
+    # Anteil der angezeigten Aktivitäten, 0.0–1.0: zuerst die der häufigsten Variante,
+    # dann die übrigen nach Häufigkeit. None = genau die Aktivitäten der häufigsten Variante.
+    activity_threshold: float | None = 1.0
+    # Anteil der angezeigten Pfade, 0.0–1.0, in derselben Rangfolge. None = genau deren Pfade.
+    path_threshold: float | None = 1.0
 
 
 @dataclass(frozen=True)

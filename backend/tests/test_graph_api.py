@@ -26,6 +26,25 @@ def test_graph_endpoint() -> None:
     assert graph["stats"]["cases"] == 2
 
 
+def test_graph_without_thresholds_shows_top_variant() -> None:
+    with TestClient(create_app(Settings())) as client:
+        sid = configured_session(client)
+        response = client.post(
+            f"/api/sessions/{sid}/graph", json={"params": {"activity_threshold": None, "path_threshold": None}}
+        )
+    assert response.status_code == 200
+    graph = response.json()
+    labels = {n["id"]: n["label"] for n in graph["nodes"]}
+    # Gleichstand (je 1 Fall): Variante 1 ist alphabetisch Bestellung → Prüfung → Versand
+    assert {(labels[e["source"]], labels[e["target"]]) for e in graph["edges"]} == {
+        ("Start", "Bestellung"),
+        ("Bestellung", "Prüfung"),
+        ("Prüfung", "Versand"),
+        ("Versand", "Ende"),
+    }
+    assert (graph["stats"]["paths_shown"], graph["stats"]["paths_total"]) == (4, 5)
+
+
 def test_graph_params_are_validated() -> None:
     with TestClient(create_app(Settings())) as client:
         sid = configured_session(client)

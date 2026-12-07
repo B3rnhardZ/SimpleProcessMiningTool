@@ -9,8 +9,18 @@ from app.services.filters import FilterSpec
 
 
 class GraphParams(BaseModel):
-    activity_threshold: float = Field(1.0, ge=0.0, le=1.0, description="Anteil der angezeigten Aktivitäten")
-    path_threshold: float = Field(1.0, ge=0.0, le=1.0, description="Anteil der angezeigten Pfade")
+    activity_threshold: float | None = Field(
+        1.0,
+        ge=0.0,
+        le=1.0,
+        description="Anteil der angezeigten Aktivitäten (Variante 1 zuerst); null = genau die Aktivitäten von Variante 1",
+    )
+    path_threshold: float | None = Field(
+        1.0,
+        ge=0.0,
+        le=1.0,
+        description="Anteil der angezeigten Pfade (Variante 1 zuerst); null = genau die Pfade von Variante 1",
+    )
 
 
 class GraphRequest(BaseModel):

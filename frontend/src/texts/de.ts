@@ -144,6 +144,8 @@ export const texts = {
     activities: "Aktivitäten",
     paths: "Pfade",
     resetView: "Ansicht zurücksetzen",
+    topVariant: "Nur Variante 1",
+    topVariantHelp: "Zeigt nur die Aktivitäten und Pfade der häufigsten Variante (Startansicht).",
     zoom: {
       label: "Zoom",
       in: "Vergrößern",
@@ -364,8 +366,9 @@ export const texts = {
       "Häufigkeit: Wie oft wurde ein Übergang durchlaufen? Dauer: Wie viel Zeit vergeht zwischen den " +
       "beiden Aktivitäten? Lange Wartezeiten werden rot dargestellt.",
     activitySlider:
-      "Blendet seltene Aktivitäten aus. Bei 100 % siehst du alle, bei 0 % nur die häufigste. " +
-      "So erkennst du zuerst den Kern des Prozesses.",
+      "Am Anfang siehst du nur die Aktivitäten der häufigsten Variante (Variante 1). " +
+      "Schiebst du den Regler höher, kommen die nächsthäufigen Aktivitäten dazu, bei 100 % siehst du alle. " +
+      "Darunter werden auch Aktivitäten von Variante 1 ausgeblendet, die seltensten zuerst.",
     filter:
       "Filter grenzen die betrachteten Fälle ein. Der Prozessgraph zeigt dann nur noch diese Fälle. " +
       "Mehrere Filter wirken zusammen: Ein Fall muss alle erfüllen.",
@@ -394,7 +397,8 @@ export const texts = {
       "Ganze Fälle: Es bleiben alle Ereignisse der Fälle, in denen der Wert mindestens einmal vorkommt. " +
       "Nur Ereignisse: Es bleiben nur die Ereignisse mit diesem Wert.",
     pathSlider:
-      "Blendet seltene Übergänge aus. Jede Aktivität bleibt trotzdem vom Start aus erreichbar. " +
-      "Bei 100 % siehst du alle Übergänge.",
+      "Am Anfang siehst du nur die Übergänge der häufigsten Variante (Variante 1). " +
+      "Schiebst du den Regler höher, kommen die nächsthäufigen Übergänge dazu, bei 100 % siehst du alle. " +
+      "Jede Aktivität bleibt immer vom Start aus erreichbar und führt zum Ende.",
   },
 } as const;
