@@ -8,6 +8,10 @@ export const texts = {
   app: {
     title: "Process Mining Lernwerkzeug",
     sourceCode: "Quellcode (AGPL-3.0)",
+    aiNotice: "Vollständig mit KI erstellt",
+    aiNoticeDetail:
+      "Dieses Werkzeug wurde vollständig mittels KI (Claude Code von Anthropic) erstellt – " +
+      "auf Grundlage einer gemeinsam erarbeiteten Spezifikation und unter menschlicher Anleitung und Prüfung.",
   },
   start: {
     heading: "Willkommen!",

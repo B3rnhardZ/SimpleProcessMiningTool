@@ -21,6 +21,7 @@ describe("App", () => {
     mockFetch(true);
     render(<App />);
     expect(screen.getByText("Process Mining Lernwerkzeug")).toBeInTheDocument();
+    expect(screen.getByText("Vollständig mit KI erstellt")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Quellcode/ })).toHaveAttribute(
       "href",
       SOURCE_CODE_URL,

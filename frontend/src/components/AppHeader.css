@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-4);
   height: var(--header-height);
   padding: 0 var(--space-4);
   background: var(--color-header);
@@ -11,12 +12,29 @@
 .app-header__title {
   font-weight: 600;
   letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.app-header__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+
+.app-header__ai {
+  padding: 2px var(--space-3);
+  border: 1px solid rgb(232 236 243 / 0.45);
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: help;
 }
 
 .app-header__link {
   color: var(--color-header-text);
-  font-size: var(--font-size-sm);
   opacity: 0.8;
+  white-space: nowrap;
 }
 
 .app-header__link:hover {
