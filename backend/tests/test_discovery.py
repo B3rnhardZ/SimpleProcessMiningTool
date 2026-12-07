@@ -85,3 +85,66 @@ def test_path_threshold_keeps_graph_connected() -> None:
     assert {("Start", "A"), ("A", "B"), ("B", "C"), ("C", "Ende")} <= set(edges)
     assert graph.stats.paths_shown == 4
     assert graph.stats.paths_total == 5
+
+
+# --- Rangfolge: Variante 1 zuerst (CR-5) --------------------------------------
+
+# Variante 1: A→B→D (3×), dazu A→C→D (2×) und C→D (2×).
+# C (4×) ist häufiger als B (3×), gehört aber nicht zu Variante 1.
+VARIANT_LINES = (
+    "Fall;Aktivität;Zeit;Nr",
+    *(f"{c};A;01.03.2025 08:00;1\n{c};B;01.03.2025 09:00;2\n{c};D;01.03.2025 10:00;3" for c in (1, 2, 3)),
+    *(f"{c};A;01.03.2025 08:00;1\n{c};C;01.03.2025 09:00;2\n{c};D;01.03.2025 10:00;3" for c in (4, 5)),
+    *(f"{c};C;01.03.2025 08:00;1\n{c};D;01.03.2025 09:00;2" for c in (6, 7)),
+)
+VARIANT_1_PATHS = {("Start", "A"), ("A", "B"), ("B", "D"), ("D", "Ende")}
+
+
+def variant_lines() -> tuple[str, ...]:
+    return tuple("\n".join(VARIANT_LINES).splitlines())
+
+
+def activity_labels(graph: ProcessGraph) -> set[str]:
+    return {n.label for n in graph.nodes if n.type == "activity"}
+
+
+def test_select_activities_prefers_variant() -> None:
+    freq = {"A": 5, "B": 3, "C": 4, "D": 7}
+    assert select_activities(freq, None, ("A", "B", "D")) == ["D", "A", "B"]
+    assert select_activities(freq, 0.75, ("A", "B", "D")) == ["D", "A", "B"]
+    assert select_activities(freq, 1.0, ("A", "B", "D")) == ["D", "A", "B", "C"]
+    assert select_activities(freq, 0.25, ("A", "B", "D")) == ["D"]
+
+
+def test_without_thresholds_shows_exactly_variant_1() -> None:
+    graph = discover(variant_lines(), activity_threshold=None, path_threshold=None)
+    assert activity_labels(graph) == {"A", "B", "D"}
+    assert set(edges_by_label(graph)) == VARIANT_1_PATHS
+    assert (graph.stats.activities_shown, graph.stats.activities_total) == (3, 4)
+    # Projektion auf A, B, D ergibt auch A→D und Start→D – die gehören nicht zu Variante 1
+    assert (graph.stats.paths_shown, graph.stats.paths_total) == (4, 6)
+
+
+def test_activity_slider_keeps_variant_1_before_more_frequent_activities() -> None:
+    # 3 von 4 Aktivitäten: B aus Variante 1 vor dem häufigeren C
+    assert activity_labels(discover(variant_lines(), activity_threshold=0.75)) == {"A", "B", "D"}
+    assert activity_labels(discover(variant_lines(), activity_threshold=1.0)) == {"A", "B", "C", "D"}
+
+
+def test_path_slider_adds_most_frequent_paths_after_variant_1() -> None:
+    graph = discover(variant_lines(), activity_threshold=None, path_threshold=5 / 6)
+    edges = set(edges_by_label(graph))
+    assert VARIANT_1_PATHS < edges
+    assert len(edges) == 5
+    assert set(edges_by_label(discover(variant_lines(), activity_threshold=None, path_threshold=1.0))) == (
+        VARIANT_1_PATHS | {("A", "D"), ("Start", "D")}
+    )
+
+
+def test_additional_activity_stays_connected_without_its_paths() -> None:
+    # Alle Aktivitäten, aber nur die Pfade von Variante 1: C bekommt einen Pfad hinein und hinaus
+    graph = discover(variant_lines(), activity_threshold=1.0, path_threshold=None)
+    edges = set(edges_by_label(graph))
+    assert VARIANT_1_PATHS <= edges
+    assert any(target == "C" for _, target in edges)
+    assert ("C", "D") in edges

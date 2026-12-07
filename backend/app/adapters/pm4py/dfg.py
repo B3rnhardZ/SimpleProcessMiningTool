@@ -12,7 +12,6 @@ from dataclasses import dataclass
 
 import pandas as pd
 import pm4py
-from pm4py.algo.filtering.dfg import dfg_filtering
 
 from app.services.event_log import ACTIVITY_COL, CASE_COL, TIMESTAMP_COL
 
@@ -62,19 +61,4 @@ def discover_dfg(events: pd.DataFrame) -> RawDfg:
         start={a: int(n) for a, n in start.items()},
         end={a: int(n) for a, n in end.items()},
         durations=durations,
-    )
-
-
-def filter_paths(raw: RawDfg, activity_counts: dict[str, int], percentage: float) -> RawDfg:
-    """Behält die häufigsten Pfade; jede Aktivität bleibt vom Start erreichbar und erreicht das Ende."""
-    if percentage >= 1.0:
-        return raw
-    edges, start, end, _ = dfg_filtering.filter_dfg_on_paths_percentage(
-        raw.edges, raw.start, raw.end, activity_counts, percentage, keep_all_activities=True
-    )
-    return RawDfg(
-        edges=dict(edges),
-        start=dict(start),
-        end=dict(end),
-        durations={edge: raw.durations[edge] for edge in edges if edge in raw.durations},
     )

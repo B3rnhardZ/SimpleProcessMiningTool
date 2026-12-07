@@ -111,11 +111,46 @@ describe("AnalysisView", () => {
     expect(mocked.graph).toHaveBeenCalledTimes(2);
     expect(mocked.graph).toHaveBeenLastCalledWith(
       "s1",
-      { activity_threshold: 1, path_threshold: 0.8 },
+      { activity_threshold: null, path_threshold: 0.8 },
       [],
       expect.anything(),
     );
     expect(screen.getByText("80 %")).toBeInTheDocument();
+  });
+
+  it("startet mit Variante 1 und stellt die Regler nach der Antwort des Servers", async () => {
+    mocked.graph.mockResolvedValue({
+      ...TEST_GRAPH,
+      stats: { ...TEST_GRAPH.stats, activities_shown: 3, activities_total: 4, paths_shown: 1, paths_total: 4 },
+    });
+    await renderView();
+    expect(DEFAULT_PARAMS).toEqual({ activity_threshold: null, path_threshold: null });
+    expect(screen.getByRole("slider", { name: "Aktivitäten" })).toHaveValue("75");
+    expect(screen.getByRole("slider", { name: "Pfade" })).toHaveValue("25");
+    expect(screen.getByRole("button", { name: "Nur Variante 1" })).toBeDisabled();
+  });
+
+  it("kehrt mit „Nur Variante 1“ zur Startansicht zurück", async () => {
+    await renderView();
+    fireEvent.change(screen.getByRole("slider", { name: "Aktivitäten" }), { target: { value: "50" } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(RECALC_DELAY_MS);
+    });
+    expect(mocked.graph).toHaveBeenLastCalledWith(
+      "s1",
+      { activity_threshold: 0.5, path_threshold: null },
+      [],
+      expect.anything(),
+    );
+
+    const button = screen.getByRole("button", { name: "Nur Variante 1" });
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(RECALC_DELAY_MS);
+    });
+    expect(mocked.graph).toHaveBeenLastCalledWith("s1", DEFAULT_PARAMS, [], expect.anything());
+    expect(button).toBeDisabled();
   });
 
   it("schaltet die Kennzahl ohne neue Berechnung um", async () => {

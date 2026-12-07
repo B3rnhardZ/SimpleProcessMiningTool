@@ -51,13 +51,15 @@ export function MetricToggle({ settings, onChange }: MetricProps) {
 interface SliderProps {
   label: string;
   help: string;
-  value: number;
+  /** Anteil 0–1; null = Stellung aus angezeigt/gesamt (Startansicht Variante 1) */
+  value: number | null;
   onChange: (value: number) => void;
   shown: number;
   total: number;
 }
 
-function DetailSlider({ label, help, value, onChange, shown, total }: SliderProps) {
+function DetailSlider({ label, help, value: setting, onChange, shown, total }: SliderProps) {
+  const value = setting ?? (total ? shown / total : 0);
   return (
     <div className="detail-slider">
       <span className="detail-slider__label">
@@ -83,33 +85,54 @@ function DetailSlider({ label, help, value, onChange, shown, total }: SliderProp
 }
 
 interface ThresholdProps {
-  activityThreshold: number;
-  pathThreshold: number;
+  activityThreshold: number | null;
+  pathThreshold: number | null;
   onActivityChange: (value: number) => void;
   onPathChange: (value: number) => void;
+  /** Zurück zur Startansicht: nur Variante 1 */
+  onTopVariant: () => void;
   stats: GraphStats | null;
 }
 
-/** Detailgrad-Regler für Aktivitäten und Pfade */
-export function ThresholdSliders({ activityThreshold, pathThreshold, onActivityChange, onPathChange, stats }: ThresholdProps) {
+/** Detailgrad-Regler für Aktivitäten und Pfade, mit Button „Nur Variante 1“ */
+export function ThresholdSliders({
+  activityThreshold,
+  pathThreshold,
+  onActivityChange,
+  onPathChange,
+  onTopVariant,
+  stats,
+}: ThresholdProps) {
+  const isTopVariant = activityThreshold === null && pathThreshold === null;
   return (
     <div className="threshold-sliders">
-      <DetailSlider
-        label={t.activities}
-        help={texts.glossary.activitySlider}
-        value={activityThreshold}
-        onChange={onActivityChange}
-        shown={stats?.activities_shown ?? 0}
-        total={stats?.activities_total ?? 0}
-      />
-      <DetailSlider
-        label={t.paths}
-        help={texts.glossary.pathSlider}
-        value={pathThreshold}
-        onChange={onPathChange}
-        shown={stats?.paths_shown ?? 0}
-        total={stats?.paths_total ?? 0}
-      />
+      <div className="threshold-sliders__row">
+        <DetailSlider
+          label={t.activities}
+          help={texts.glossary.activitySlider}
+          value={activityThreshold}
+          onChange={onActivityChange}
+          shown={stats?.activities_shown ?? 0}
+          total={stats?.activities_total ?? 0}
+        />
+        <DetailSlider
+          label={t.paths}
+          help={texts.glossary.pathSlider}
+          value={pathThreshold}
+          onChange={onPathChange}
+          shown={stats?.paths_shown ?? 0}
+          total={stats?.paths_total ?? 0}
+        />
+      </div>
+      <button
+        type="button"
+        className="button threshold-sliders__top-variant"
+        onClick={onTopVariant}
+        disabled={isTopVariant}
+        title={t.topVariantHelp}
+      >
+        {t.topVariant}
+      </button>
     </div>
   );
 }

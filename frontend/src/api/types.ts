@@ -102,10 +102,10 @@ export interface CaseAttributeConfigResponse {
 // --- Prozessgraph ------------------------------------------------------------
 
 export interface GraphParams {
-  /** Anteil der angezeigten Aktivitäten, 0–1 */
-  activity_threshold: number;
-  /** Anteil der angezeigten Pfade, 0–1 */
-  path_threshold: number;
+  /** Anteil der angezeigten Aktivitäten, 0–1 (Variante 1 zuerst); null = genau die Aktivitäten von Variante 1 */
+  activity_threshold: number | null;
+  /** Anteil der angezeigten Pfade, 0–1 (Variante 1 zuerst); null = genau die Pfade von Variante 1 */
+  path_threshold: number | null;
 }
 
 /** Zeit zwischen zwei direkt aufeinanderfolgenden Ereignissen, in Sekunden */
