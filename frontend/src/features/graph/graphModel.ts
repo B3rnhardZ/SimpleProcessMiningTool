@@ -28,6 +28,7 @@ export const GRAPH_COLORS = {
   start: "#16a34a",
   end: "#1c2434",
   selected: "#ea8a0c",
+  added: "#16a34a",
 } as const;
 
 export interface NodeData {
@@ -127,11 +128,101 @@ export function toEdgeData(graph: GraphResponse, settings: MetricSettings): Edge
   });
 }
 
-export interface Highlight {
+/** Menge von Knoten- und Kanten-IDs eines Graphen */
+export interface ElementSet {
   nodes: Set<string>;
   edges: Set<string>;
+}
+
+export interface Highlight extends ElementSet {
   /** Übergänge der Variante, die im aktuellen Graphen nicht zu sehen sind (Regler, Projektion) */
   hiddenTransitions: number;
+}
+
+// --- Vergleich zweier Graphen (Varianten-Explorer) ----------------------------
+
+/** Platzhalter für Start und Ende in Pfad-Schlüsseln (können nicht mit Aktivitätsnamen kollidieren) */
+const START = "\u0000start";
+const END = "\u0000end";
+
+/** Inhalt eines Graphen, unabhängig von den (wechselnden) Server-IDs */
+export interface GraphSignature {
+  activities: Set<string>;
+  /** „Quelle\u0001Ziel“ */
+  paths: Set<string>;
+}
+
+const pathKey = (source: string, target: string) => `${source}\u0001${target}`;
+
+function nodeName(node: { type: string; label: string }): string {
+  if (node.type === "start") return START;
+  if (node.type === "end") return END;
+  return node.label;
+}
+
+export function graphSignature(graph: GraphResponse): GraphSignature {
+  const name = new Map(graph.nodes.map((n) => [n.id, nodeName(n)]));
+  return {
+    activities: new Set(graph.nodes.filter((n) => n.type === "activity").map((n) => n.label)),
+    paths: new Set(graph.edges.map((e) => pathKey(name.get(e.source)!, name.get(e.target)!))),
+  };
+}
+
+/** Aktivitäten und Pfade einer einzelnen Variante (Start → … → Ende) */
+export function variantSignature(activities: string[]): GraphSignature {
+  const sequence = [START, ...activities, END];
+  const paths = new Set<string>();
+  for (let i = 0; i < sequence.length - 1; i++) paths.add(pathKey(sequence[i], sequence[i + 1]));
+  return { activities: new Set(activities), paths };
+}
+
+export interface Path {
+  source: string;
+  target: string;
+}
+
+export interface GraphDiff {
+  addedActivities: string[];
+  addedPaths: Path[];
+  removedActivities: string[];
+  removedPaths: Path[];
+}
+
+const displayName = (name: string) => (name === START ? "Start" : name === END ? "Ende" : name);
+
+function toPath(key: string): Path {
+  const [source, target] = key.split("\u0001");
+  return { source: displayName(source), target: displayName(target) };
+}
+
+/** Was ist im neuen Graphen hinzugekommen bzw. weggefallen? */
+export function diffGraphs(before: GraphSignature, after: GraphSignature): GraphDiff {
+  const minus = (a: Set<string>, b: Set<string>) => [...a].filter((x) => !b.has(x));
+  return {
+    addedActivities: minus(after.activities, before.activities),
+    addedPaths: minus(after.paths, before.paths).map(toPath),
+    removedActivities: minus(before.activities, after.activities),
+    removedPaths: minus(before.paths, after.paths).map(toPath),
+  };
+}
+
+/** IDs der Elemente des Graphen, die laut Vergleich neu sind (für die grüne Markierung) */
+export function addedElements(graph: GraphResponse, diff: GraphDiff): ElementSet {
+  const activities = new Set(diff.addedActivities);
+  const paths = new Set(diff.addedPaths.map((p) => `${p.source}\u0001${p.target}`));
+  const label = new Map(graph.nodes.map((n) => [n.id, n.label]));
+  return {
+    nodes: new Set(graph.nodes.filter((n) => n.type === "activity" && activities.has(n.label)).map((n) => n.id)),
+    edges: new Set(
+      graph.edges.filter((e) => paths.has(`${label.get(e.source)}\u0001${label.get(e.target)}`)).map((e) => e.id),
+    ),
+  };
+}
+
+/** Wie viele Aktivitäten und Pfade würde eine Variante dem Graphen hinzufügen? */
+export function previewVariant(current: GraphSignature, activities: string[]): { activities: number; paths: number } {
+  const diff = diffGraphs(current, variantSignature(activities));
+  return { activities: diff.addedActivities.length, paths: diff.addedPaths.length };
 }
 
 /** Knoten und Kanten, die den Pfad einer Variante im Graphen bilden (Start → … → Ende). */

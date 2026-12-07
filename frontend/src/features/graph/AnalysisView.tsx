@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../api/client";
-import type { FilterSpec, GraphParams, GraphResponse, LogMetadata, LogSummary, VariantInfo } from "../../api/types";
+import type { FilterSpec, GraphParams, LogMetadata, LogSummary } from "../../api/types";
 import { InfoTooltip } from "../../components/InfoTooltip";
 import { ErrorMessage } from "../../components/Notices";
 import { ConformanceView } from "../conformance/ConformanceView";
@@ -8,22 +8,24 @@ import { FilterBar } from "../filters/FilterBar";
 import { removeFilter, upsertFilter } from "../filters/filterModel";
 import { FilterPanel } from "../filters/FilterPanel";
 import "../filters/filters.css";
-import { VariantsView } from "../variants/VariantsView";
+import { VariantExplorer } from "../variants/VariantExplorer";
 import { texts } from "../../texts/de";
 import { formatNumber } from "../../utils/format";
 import { DetailPanel } from "./DetailPanel";
 import { MetricToggle, ThresholdSliders } from "./GraphControls";
-import { variantHighlight, type MetricSettings, type Selection } from "./graphModel";
+import type { MetricSettings, Selection } from "./graphModel";
 import { ProcessGraph, type ProcessGraphHandle } from "./ProcessGraph";
+import { useGraph } from "./useGraph";
 import "./graph.css";
+
+export { RECALC_DELAY_MS } from "./useGraph";
 
 /** Startwerte: alle Aktivitäten, aber nur die häufigsten Pfade – sonst wird es schnell unübersichtlich */
 export const DEFAULT_PARAMS: GraphParams = { activity_threshold: 1, path_threshold: 0.3 };
-/** Wartezeit nach dem letzten Reglerzug, bevor neu berechnet wird */
-export const RECALC_DELAY_MS = 250;
 
-type Tab = "graph" | "variants" | "conformance";
-const TABS: Tab[] = ["graph", "variants", "conformance"];
+type Tab = "variants" | "graph" | "conformance";
+/** Reihenfolge der Reiter; der erste ist die Startansicht */
+const TABS: Tab[] = ["variants", "graph", "conformance"];
 
 interface Props {
   sessionId: string;
@@ -32,72 +34,42 @@ interface Props {
 }
 
 const t = texts.graph;
-const errorText = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
 export function AnalysisView({ sessionId, summary, onReset }: Props) {
-  const [tab, setTab] = useState<Tab>("graph");
+  const [tab, setTab] = useState<Tab>(TABS[0]);
   const [params, setParams] = useState<GraphParams>(DEFAULT_PARAMS);
   const [filters, setFilters] = useState<FilterSpec[]>([]);
   const [metadata, setMetadata] = useState<LogMetadata | null>(null);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [graph, setGraph] = useState<GraphResponse | null>(null);
   const [settings, setSettings] = useState<MetricSettings>({ metric: "frequency", durationStat: "median" });
   const [selection, setSelection] = useState<Selection>(null);
-  const [highlighted, setHighlighted] = useState<VariantInfo | null>(null);
   const [referenceId, setReferenceId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const graphRef = useRef<ProcessGraphHandle>(null);
+  // Graph des Reiters „Prozessgraph“; liefert auch die Fallzahlen für die Filterleiste
+  const { graph, loading, error } = useGraph(sessionId, params, filters);
 
   useEffect(() => {
     let active = true;
     api
       .metadata(sessionId)
       .then((result) => active && setMetadata(result))
-      .catch((e) => active && setError(errorText(e)));
+      .catch((e) => active && setMetadataError(e instanceof ApiError ? e.message : String(e)));
     return () => {
       active = false;
     };
   }, [sessionId]);
 
+  // Auswahl verwerfen, wenn das Element im neuen Graphen nicht mehr vorkommt
   useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const result = await api.graph(sessionId, params, filters, { signal: controller.signal });
-        setGraph(result);
-        setError(null);
-        // Auswahl verwerfen, wenn das Element im neuen Graphen nicht mehr vorkommt
-        setSelection((current) => {
-          if (!current) return null;
-          const list = current.kind === "node" ? result.nodes : result.edges;
-          return list.some((item) => item.id === current.id) ? current : null;
-        });
-      } catch (e) {
-        if (controller.signal.aborted) return;
-        setError(errorText(e));
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }, graph ? RECALC_DELAY_MS : 0);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-    // graph nur für die Verzögerung relevant, soll keine neue Anfrage auslösen
-  }, [sessionId, params, filters]);
+    if (!graph) return;
+    setSelection((current) => {
+      if (!current) return null;
+      const list = current.kind === "node" ? graph.nodes : graph.edges;
+      return list.some((item) => item.id === current.id) ? current : null;
+    });
+  }, [graph]);
 
-  const changeFilters = (update: (current: FilterSpec[]) => FilterSpec[]) => {
-    setFilters(update);
-    // Hervorgehobene Variante kann nach dem Filtern fehlen
-    setHighlighted(null);
-  };
-
-  const highlight = useMemo(
-    () => (graph && highlighted ? variantHighlight(graph, highlighted.activities) : null),
-    [graph, highlighted],
-  );
   const empty = graph !== null && graph.stats.cases === 0;
 
   return (
@@ -154,42 +126,32 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
       <FilterBar
         filters={filters}
         stats={graph?.stats ?? null}
-        onRemove={(key) => changeFilters((f) => removeFilter(f, key))}
-        onClear={() => changeFilters(() => [])}
+        onRemove={(key) => setFilters((f) => removeFilter(f, key))}
+        onClear={() => setFilters([])}
       />
-      <ErrorMessage message={error} />
+      <ErrorMessage message={error ?? metadataError} />
 
       <div className="analysis__body">
         {showFilters && metadata && (
           <FilterPanel
             metadata={metadata}
             filters={filters}
-            onApply={(spec) => changeFilters((f) => upsertFilter(f, spec))}
-            onRemove={(key) => changeFilters((f) => removeFilter(f, key))}
+            onApply={(spec) => setFilters((f) => upsertFilter(f, spec))}
+            onRemove={(key) => setFilters((f) => removeFilter(f, key))}
           />
+        )}
+
+        {tab === "variants" && (
+          <div className="analysis__panel" role="tabpanel" id="panel-variants" aria-labelledby="tab-variants">
+            <VariantExplorer sessionId={sessionId} filters={filters} />
+          </div>
         )}
 
         {tab === "graph" && (
           <>
             <div className="analysis__graph" role="tabpanel" id="panel-graph" aria-labelledby="tab-graph">
               {graph && (
-                <ProcessGraph
-                  ref={graphRef}
-                  graph={graph}
-                  settings={settings}
-                  selection={selection}
-                  onSelect={setSelection}
-                  highlight={highlight}
-                />
-              )}
-              {highlighted && highlight && (
-                <div className="analysis__highlight" role="status">
-                  <span>{texts.variants.highlighted(highlighted.rank, formatNumber(highlighted.cases))}</span>
-                  {highlight.hiddenTransitions > 0 && <span className="muted">{texts.variants.hiddenTransitions}</span>}
-                  <button type="button" className="button button--link" onClick={() => setHighlighted(null)}>
-                    {texts.variants.clearHighlight}
-                  </button>
-                </div>
+                <ProcessGraph ref={graphRef} graph={graph} settings={settings} selection={selection} onSelect={setSelection} />
               )}
               {empty && <div className="analysis__empty">{texts.filters.noCases}</div>}
               {loading && <div className="analysis__loading">{t.calculating}</div>}
@@ -204,21 +166,6 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
             </div>
             {graph && <DetailPanel graph={graph} selection={selection} onSelect={setSelection} />}
           </>
-        )}
-
-        {tab === "variants" && (
-          <div className="analysis__panel" role="tabpanel" id="panel-variants" aria-labelledby="tab-variants">
-            <VariantsView
-              sessionId={sessionId}
-              filters={filters}
-              onApplyFilter={(spec) => changeFilters((f) => upsertFilter(f, spec))}
-              onShowInGraph={(variant) => {
-                setHighlighted(variant);
-                setSelection(null);
-                setTab("graph");
-              }}
-            />
-          </div>
         )}
 
         {tab === "conformance" && (

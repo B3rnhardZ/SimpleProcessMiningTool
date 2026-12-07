@@ -232,28 +232,43 @@ export const texts = {
   },
   tabs: {
     label: "Ansicht",
+    variants: "Varianten-Explorer",
     graph: "Prozessgraph",
-    variants: "Varianten",
     conformance: "Soll-/Ist-Vergleich",
   },
   variants: {
+    rank: (rank: number) => `Variante ${rank}`,
+    cases: (n: string) => `${n} Fälle`,
+  },
+  explorer: {
     heading: "Varianten",
+    listLabel: "Liste der Varianten",
+    graphLabel: "Graph der ausgewählten Varianten",
+    graphHeading: "Graph der ausgewählten Varianten",
     summary: (variants: string, cases: string) => `${variants} Varianten in ${cases} Fällen.`,
     coverage: (n: number, percent: string) =>
       n === 1 ? `Die häufigste Variante deckt ${percent} der Fälle ab.` : `Die Top ${n} Varianten decken ${percent} der Fälle ab.`,
-    rank: (rank: number) => `Variante ${rank}`,
+    selected: (count: number, cases: string, percent: string) =>
+      `Ausgewählt: ${count === 1 ? "1 Variante" : `${count} Varianten`} · ${cases} Fälle (${percent})`,
+    variant: (rank: number) => `Variante ${rank}`,
+    variants: (ranks: string) => `Varianten ${ranks}`,
+    select: (rank: number) => `Variante ${rank} anhaken`,
     cases: (n: string) => `${n} Fälle`,
     cumulative: (percent: string) => `kumuliert ${percent}`,
     cumulativeHelp: "Anteil der Fälle, die zu dieser oder einer häufigeren Variante gehören",
     duration: "Durchlaufzeit (Median)",
-    steps: (n: number) => (n === 1 ? "1 Schritt" : `${n} Schritte`),
-    showInGraph: "Im Graphen zeigen",
-    select: (rank: number) => `Variante ${rank} auswählen`,
-    applyFilter: (n: number) => (n === 0 ? "Varianten auswählen, um zu filtern" : `Als Filter übernehmen (${n})`),
-    highlighted: (rank: number, cases: string) => `Variante ${rank} ist hervorgehoben (${cases} Fälle).`,
-    hiddenTransitions:
-      "Einige Übergänge dieser Variante sind gerade ausgeblendet – ziehe die Regler „Aktivitäten“ und „Pfade“ hoch, um sie zu sehen.",
-    clearHighlight: "Hervorhebung aufheben",
+    activities: (n: number) => (n === 1 ? "1 Aktivität" : `${n} Aktivitäten`),
+    paths: (n: number) => (n === 1 ? "1 Pfad" : `${n} Pfade`),
+    addedBy: (names: string, what: string) => `Neu durch ${names}: ${what}`,
+    nothingNew: (names: string) =>
+      `${names} fügt keine neuen Aktivitäten oder Pfade hinzu – sie verändert nur die Häufigkeiten.`,
+    removedWith: (names: string, what: string) => `Entfernt mit ${names}: ${what}`,
+    nothingRemoved: (names: string) =>
+      `Ohne ${names} fällt keine Aktivität und kein Pfad weg – nur die Häufigkeiten ändern sich.`,
+    preview: (what: string) => `Würde hinzufügen: ${what}`,
+    previewNothing: "Würde nichts Neues hinzufügen – nur die Häufigkeiten ändern sich.",
+    empty: "Hake eine Variante an, um ihren Ablauf zu sehen.",
+    hint: "Grün = neu hinzugekommen · Maus über einer Variante: Pfad hervorheben",
   },
   conformance: {
     heading: "Soll-/Ist-Vergleich",
@@ -339,6 +354,10 @@ export const texts = {
     filter:
       "Filter grenzen die betrachteten Fälle ein. Der Prozessgraph zeigt dann nur noch diese Fälle. " +
       "Mehrere Filter wirken zusammen: Ein Fall muss alle erfüllen.",
+    explorer:
+      "Hake Varianten an, um sie im Graphen rechts zu sehen. Mit jeder weiteren Variante wird der " +
+      "Prozess vollständiger – neue Aktivitäten und Pfade werden grün markiert. Fährst du mit der Maus " +
+      "über eine Variante, siehst du ihren Weg durch den Graphen.",
     conformance:
       "Conformance Checking prüft, ob die Wirklichkeit dem geplanten Ablauf (Soll-Prozess) entspricht. " +
       "Hier dient eine Variante als Soll; alle anderen werden Schritt für Schritt damit verglichen.",
