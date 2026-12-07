@@ -2,8 +2,8 @@ import { useState } from "react";
 import { api } from "./api/client";
 import type { LogSummary } from "./api/types";
 import { AppHeader } from "./components/AppHeader";
+import { AnalysisView } from "./features/graph/AnalysisView";
 import { ImportWizard } from "./features/upload/ImportWizard";
-import { LogSummaryView } from "./features/upload/LogSummaryView";
 import { texts } from "./texts/de";
 import "./App.css";
 
@@ -23,19 +23,9 @@ export function App() {
   return (
     <div className="app">
       <AppHeader />
-      <main className="app__main">
+      <main className={`app__main${log ? " app__main--full" : ""}`}>
         {log ? (
-          // Platzhalter bis zur Prozessanalyse (Phase 3)
-          <section className="card analysis-placeholder">
-            <h2>{texts.analysis.heading}</h2>
-            <LogSummaryView summary={log.summary} />
-            <p className="muted">{texts.analysis.comingSoon}</p>
-            <div className="actions">
-              <button type="button" className="button" onClick={reset}>
-                {texts.common.newFile}
-              </button>
-            </div>
-          </section>
+          <AnalysisView sessionId={log.sessionId} summary={log.summary} onReset={reset} />
         ) : (
           <div className="start">
             <section className="start__intro">

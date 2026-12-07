@@ -36,9 +36,8 @@
   color: var(--color-text-muted);
 }
 
-.analysis-placeholder {
-  width: 100%;
-  max-width: 1100px;
+.app__main--full {
+  padding: var(--space-4);
 }
 
 .server-status {

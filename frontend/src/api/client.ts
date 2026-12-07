@@ -7,6 +7,8 @@ import type {
   EventLogAnalysisResponse,
   EventLogConfigResponse,
   EventMapping,
+  GraphParams,
+  GraphResponse,
 } from "./types";
 
 const API_BASE = "/api";
@@ -25,7 +27,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, init);
-  } catch {
+  } catch (error) {
+    // Abgebrochene Anfragen (z. B. veraltete Graph-Anfragen) unverändert weiterreichen
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(0, "Der Server ist nicht erreichbar. Bitte versuche es später erneut.");
   }
   if (!response.ok) {
@@ -96,4 +100,7 @@ export const api = {
 
   deleteCaseAttributes: (sessionId: string) =>
     request<void>(`${session(sessionId)}/case-attributes`, { method: "DELETE" }),
+
+  graph: (sessionId: string, params: GraphParams, init?: Pick<RequestInit, "signal">) =>
+    request<GraphResponse>(`${session(sessionId)}/graph`, { ...json("POST", { params }), ...init }),
 };

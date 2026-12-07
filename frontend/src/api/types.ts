@@ -90,3 +90,52 @@ export interface CaseAttributeConfigResponse {
   notices: ImportNotice[];
   summary: LogSummary;
 }
+
+// --- Prozessgraph ------------------------------------------------------------
+
+export interface GraphParams {
+  /** Anteil der angezeigten Aktivitäten, 0–1 */
+  activity_threshold: number;
+  /** Anteil der angezeigten Pfade, 0–1 */
+  path_threshold: number;
+}
+
+/** Zeit zwischen zwei direkt aufeinanderfolgenden Ereignissen, in Sekunden */
+export interface DurationStats {
+  mean: number;
+  median: number;
+  min: number;
+  max: number;
+}
+
+export interface GraphNode {
+  id: string;
+  label: string;
+  type: "start" | "end" | "activity";
+  frequency: number;
+  cases: number;
+  case_share: number;
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  frequency: number;
+  duration: DurationStats | null;
+}
+
+export interface GraphStats {
+  cases: number;
+  events: number;
+  activities_total: number;
+  activities_shown: number;
+  paths_total: number;
+  paths_shown: number;
+}
+
+export interface GraphResponse {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  stats: GraphStats;
+}
