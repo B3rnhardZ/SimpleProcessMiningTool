@@ -1,5 +1,14 @@
 /** Typisierter Zugriff auf die Backend-API. */
 
+import type {
+  CaseAttributeAnalysisResponse,
+  CaseAttributeConfigResponse,
+  CsvFormat,
+  EventLogAnalysisResponse,
+  EventLogConfigResponse,
+  EventMapping,
+} from "./types";
+
 const API_BASE = "/api";
 
 export class ApiError extends Error {
@@ -13,9 +22,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, init);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, init);
+  } catch {
+    throw new ApiError(0, "Der Server ist nicht erreichbar. Bitte versuche es später erneut.");
+  }
   if (!response.ok) {
-    let message = `Fehler ${response.status}`;
+    let message = `Unerwarteter Fehler (${response.status}).`;
     try {
       const body = (await response.json()) as { detail?: unknown };
       if (typeof body.detail === "string") message = body.detail;
@@ -28,12 +42,58 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+function json(method: string, body: unknown): RequestInit {
+  return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+function upload(file: File): RequestInit {
+  const data = new FormData();
+  data.append("file", file);
+  return { method: "POST", body: data };
+}
+
+const session = (id: string) => `/sessions/${encodeURIComponent(id)}`;
+
 export interface HealthResponse {
   status: "ok";
 }
 
 export const api = {
   health: () => request<HealthResponse>("/health"),
-  deleteSession: (sessionId: string) =>
-    request<void>(`/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" }),
+
+  deleteSession: (sessionId: string) => request<void>(session(sessionId), { method: "DELETE" }),
+
+  uploadEventLog: (file: File) => request<EventLogAnalysisResponse>("/sessions", upload(file)),
+
+  previewEventLog: (sessionId: string, format: CsvFormat) =>
+    request<EventLogAnalysisResponse>(`${session(sessionId)}/preview`, json("POST", { format })),
+
+  configureEventLog: (
+    sessionId: string,
+    format: CsvFormat,
+    mapping: EventMapping,
+    timestampFormat: string | null,
+  ) =>
+    request<EventLogConfigResponse>(
+      `${session(sessionId)}/config`,
+      json("PUT", { format, mapping, timestamp_format: timestampFormat }),
+    ),
+
+  uploadCaseAttributes: (sessionId: string, file: File) =>
+    request<CaseAttributeAnalysisResponse>(`${session(sessionId)}/case-attributes`, upload(file)),
+
+  previewCaseAttributes: (sessionId: string, format: CsvFormat) =>
+    request<CaseAttributeAnalysisResponse>(
+      `${session(sessionId)}/case-attributes/preview`,
+      json("POST", { format }),
+    ),
+
+  configureCaseAttributes: (sessionId: string, format: CsvFormat, caseIdColumn: string) =>
+    request<CaseAttributeConfigResponse>(
+      `${session(sessionId)}/case-attributes/config`,
+      json("PUT", { format, case_id_column: caseIdColumn }),
+    ),
+
+  deleteCaseAttributes: (sessionId: string) =>
+    request<void>(`${session(sessionId)}/case-attributes`, { method: "DELETE" }),
 };

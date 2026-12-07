@@ -1,4 +1,4 @@
-"""Session-Endpunkte. Der Upload (POST /sessions) folgt in Phase 2."""
+"""Session-Endpunkte. Das Anlegen einer Session erfolgt beim Upload (siehe imports.py)."""
 
 from fastapi import APIRouter, Depends, Response, status
 
