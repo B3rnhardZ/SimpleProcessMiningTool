@@ -132,10 +132,92 @@ export interface GraphStats {
   activities_shown: number;
   paths_total: number;
   paths_shown: number;
+  /** vor Anwendung der Filter */
+  cases_unfiltered: number;
+  events_unfiltered: number;
 }
 
 export interface GraphResponse {
   nodes: GraphNode[];
   edges: GraphEdge[];
   stats: GraphStats;
+}
+
+// --- Filter ------------------------------------------------------------------
+
+export interface TimeframeFilter {
+  type: "timeframe";
+  /** lokale Zeit ohne Zeitzone, z. B. "2025-03-01T08:00" */
+  start: string;
+  end: string;
+  mode: "contained" | "started" | "completed" | "intersecting";
+}
+
+export interface VariantFilter {
+  type: "variants";
+  top_n?: number;
+  variant_ids?: string[];
+}
+
+export interface ActivityFilter {
+  type: "activities";
+  activities: string[];
+  mode: "contains_any" | "contains_none" | "remove_events";
+}
+
+export interface EndpointFilter {
+  type: "endpoints";
+  start_activities: string[];
+  end_activities: string[];
+}
+
+export interface CaseDurationFilter {
+  type: "case_duration";
+  min_seconds?: number;
+  max_seconds?: number;
+}
+
+export interface AttributeFilter {
+  type: "attribute";
+  attribute: string;
+  level: "event" | "case";
+  values?: string[];
+  min?: number;
+  max?: number;
+  scope?: "cases" | "events";
+}
+
+export type FilterSpec =
+  | TimeframeFilter
+  | VariantFilter
+  | ActivityFilter
+  | EndpointFilter
+  | CaseDurationFilter
+  | AttributeFilter;
+
+export interface ValueCount {
+  value: string;
+  count: number;
+}
+
+export interface AttributeMetadata {
+  name: string;
+  level: "event" | "case";
+  type: ColumnType;
+  values: ValueCount[];
+  values_truncated: boolean;
+  min: number | null;
+  max: number | null;
+}
+
+export interface LogMetadata {
+  activities: ValueCount[];
+  start_activities: ValueCount[];
+  end_activities: ValueCount[];
+  start: string;
+  end: string;
+  min_case_duration: number;
+  max_case_duration: number;
+  variants: number;
+  attributes: AttributeMetadata[];
 }
