@@ -8,6 +8,7 @@ import type {
   EventLogAnalysisResponse,
   EventLogConfigResponse,
   EventMapping,
+  ExampleInfo,
   FilterSpec,
   GraphParams,
   GraphResponse,
@@ -74,6 +75,12 @@ export const api = {
 
   uploadEventLog: (file: File) => request<EventLogAnalysisResponse>("/sessions", upload(file)),
 
+  examples: () => request<ExampleInfo[]>("/examples"),
+
+  /** Beispiel laden – Antwort wie beim Upload */
+  eventLogFromExample: (exampleId: string) =>
+    request<EventLogAnalysisResponse>("/sessions/from-example", json("POST", { example_id: exampleId })),
+
   previewEventLog: (sessionId: string, format: CsvFormat) =>
     request<EventLogAnalysisResponse>(`${session(sessionId)}/preview`, json("POST", { format })),
 
@@ -90,6 +97,9 @@ export const api = {
 
   uploadCaseAttributes: (sessionId: string, file: File) =>
     request<CaseAttributeAnalysisResponse>(`${session(sessionId)}/case-attributes`, upload(file)),
+
+  caseAttributesFromExample: (sessionId: string) =>
+    request<CaseAttributeAnalysisResponse>(`${session(sessionId)}/case-attributes/from-example`, { method: "POST" }),
 
   previewCaseAttributes: (sessionId: string, format: CsvFormat) =>
     request<CaseAttributeAnalysisResponse>(

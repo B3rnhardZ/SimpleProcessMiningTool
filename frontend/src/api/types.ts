@@ -43,6 +43,14 @@ export interface EventMapping {
 
 export type SuggestedMapping = { [K in keyof EventMapping]: string | null };
 
+/** Mitgeliefertes Beispiel (CR-2) */
+export interface ExampleInfo {
+  id: string;
+  title: string;
+  description: string;
+  has_case_attributes: boolean;
+}
+
 export interface EventLogAnalysisResponse {
   session_id: string;
   analysis: CsvAnalysis;

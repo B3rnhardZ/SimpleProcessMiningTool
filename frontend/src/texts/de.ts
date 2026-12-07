@@ -32,7 +32,7 @@ export const texts = {
     back: "Zurück",
   },
   wizard: {
-    steps: ["Datei hochladen", "Spalten zuordnen", "Fallattribute (optional)"],
+    steps: ["Datei laden", "Spalten zuordnen", "Fallattribute (optional)"],
   },
   dropzone: {
     prompt: "CSV-Datei hierher ziehen",
@@ -44,10 +44,19 @@ export const texts = {
     uploading: "Datei wird gelesen …",
   },
   upload: {
-    heading: "Event-Log hochladen",
+    heading: "Event-Log laden",
     intro:
-      "Lade eine CSV-Datei mit deinen Ereignissen hoch. Jede Zeile beschreibt ein Ereignis: " +
-      "zu welchem Fall es gehört, welche Aktivität stattfand und wann.",
+      "Lade eine CSV-Datei mit deinen Ereignissen hoch oder probiere ein Beispiel aus. Jede Zeile " +
+      "beschreibt ein Ereignis: zu welchem Fall es gehört, welche Aktivität stattfand und wann.",
+    own: "Eigene Datei hochladen",
+  },
+  examples: {
+    heading: "Beispiel verwenden",
+    intro: "Die Beispieldatei wird wie eine hochgeladene Datei behandelt – die Spalten ordnest du danach selbst zu.",
+    use: (title: string) => `${title} verwenden`,
+    loading: "Beispiel wird geladen …",
+    caseHeading: "Beispiel-Fallattribute verwenden",
+    caseIntro: (title: string) => `Die passenden Fallattribute zum Beispiel „${title}“.`,
   },
   format: {
     summary: "Erweiterte Einstellungen",
@@ -102,6 +111,7 @@ export const texts = {
     intro:
       "Hast du eine zweite CSV-Datei mit Angaben zu jedem Fall (z. B. Kundentyp oder Umsatz)? " +
       "Dann kannst du sie hier ergänzen und später danach filtern.",
+    own: "Eigene Falldatei hochladen",
     caseIdColumn: "Spalte mit der Fall-ID",
     match: (percent: string) => `${percent} passend`,
     apply: "Fallattribute übernehmen",

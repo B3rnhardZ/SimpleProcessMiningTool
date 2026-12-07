@@ -17,6 +17,8 @@ Spalten zuordnen und den entdeckten Prozess interaktiv als Graph erkunden.
 
 - ✅ CSV-Upload mit automatischer Erkennung von Format und Datentypen
 - ✅ Zuordnung von Fall-ID, Aktivität und Zeitstempel; optional Fallattribute als zweite CSV
+- ✅ Mitgeliefertes Beispiel „Pizzeria“ (Bestellungen, 1.998 Fälle) – im Dateiladen-Dialog
+  wählbar, inklusive passender Fallattribute (`backend/app/examples/`)
 - ✅ Interaktiver Prozessgraph (Directly-Follows-Graph) mit Detailgrad-Reglern, Umschaltung
   Häufigkeit/Dauer und Detailbereich
 - ✅ Filter (Zeitraum, Varianten, Aktivitäten, Start-/Endaktivität, Falldauer, Attribute)
