@@ -1,0 +1,24 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 var(--space-4);
+  background: var(--color-header);
+  color: var(--color-header-text);
+}
+
+.app-header__title {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.app-header__link {
+  color: var(--color-header-text);
+  font-size: var(--font-size-sm);
+  opacity: 0.8;
+}
+
+.app-header__link:hover {
+  opacity: 1;
+}

@@ -1,0 +1,45 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.app__main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.start-card {
+  width: 100%;
+  max-width: 640px;
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.start-card h1 {
+  margin-top: 0;
+  font-size: var(--font-size-xl);
+}
+
+.start-card__hint {
+  color: var(--color-text-muted);
+}
+
+.server-status {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.server-status--ok {
+  color: var(--color-success);
+}
+
+.server-status--error {
+  color: var(--color-danger);
+}
