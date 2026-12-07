@@ -7,8 +7,10 @@ import type {
   EventLogAnalysisResponse,
   EventLogConfigResponse,
   EventMapping,
+  FilterSpec,
   GraphParams,
   GraphResponse,
+  LogMetadata,
 } from "./types";
 
 const API_BASE = "/api";
@@ -37,6 +39,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       const body = (await response.json()) as { detail?: unknown };
       if (typeof body.detail === "string") message = body.detail;
+      else if (Array.isArray(body.detail) && typeof body.detail[0]?.msg === "string") message = body.detail[0].msg;
     } catch {
       /* Antwort ohne JSON-Inhalt */
     }
@@ -101,6 +104,8 @@ export const api = {
   deleteCaseAttributes: (sessionId: string) =>
     request<void>(`${session(sessionId)}/case-attributes`, { method: "DELETE" }),
 
-  graph: (sessionId: string, params: GraphParams, init?: Pick<RequestInit, "signal">) =>
-    request<GraphResponse>(`${session(sessionId)}/graph`, { ...json("POST", { params }), ...init }),
+  graph: (sessionId: string, params: GraphParams, filters: FilterSpec[], init?: Pick<RequestInit, "signal">) =>
+    request<GraphResponse>(`${session(sessionId)}/graph`, { ...json("POST", { params, filters }), ...init }),
+
+  metadata: (sessionId: string) => request<LogMetadata>(`${session(sessionId)}/metadata`),
 };

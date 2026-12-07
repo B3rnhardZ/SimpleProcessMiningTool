@@ -28,6 +28,9 @@ def select_activities(frequencies: dict[str, int], threshold: float) -> list[str
 class DirectlyFollowsDiscovery:
     def discover(self, log: EventLog, params: DiscoveryParams) -> ProcessGraph:
         events = log.events
+        if events.empty:
+            # z. B. wenn kein Fall den Filtern entspricht
+            return ProcessGraph(stats=GraphStats(0, 0, 0, 0, 0, 0))
         total_cases = int(events[CASE_COL].nunique())
         frequencies = events[ACTIVITY_COL].value_counts().to_dict()
         case_counts = events.groupby(ACTIVITY_COL)[CASE_COL].nunique().to_dict()

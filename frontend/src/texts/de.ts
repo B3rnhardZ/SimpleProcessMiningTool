@@ -137,6 +137,99 @@ export const texts = {
     calculating: "Wird berechnet …",
     hint: "Mausrad: zoomen · Ziehen: verschieben · Klick: Details",
   },
+  filters: {
+    heading: "Filter",
+    toggle: (count: number) => (count ? `Filter (${count})` : "Filter"),
+    active: "aktiv",
+    apply: "Filter anwenden",
+    update: "Filter ändern",
+    remove: "Entfernen",
+    search: "Suchen …",
+    selectAll: "Alle",
+    selectNone: "Keine",
+    activeFilters: "Aktive Filter",
+    clearAll: "Alle Filter entfernen",
+    removeChip: (label: string) => `Filter entfernen: ${label}`,
+    allCases: (total: string) => `Alle ${total} Fälle`,
+    someCases: (shown: string, total: string, percent: string) => `${shown} von ${total} Fällen (${percent})`,
+    noCases: "Kein Fall entspricht den gewählten Filtern. Entferne oder ändere einen Filter.",
+    timeframe: {
+      title: "Zeitraum",
+      help: "Nur Fälle aus einem bestimmten Zeitraum betrachten.",
+      from: "Von",
+      to: "Bis",
+      mode: "Welche Fälle?",
+      modeOptions: {
+        contained: "vollständig im Zeitraum",
+        started: "im Zeitraum begonnen",
+        completed: "im Zeitraum beendet",
+        intersecting: "im Zeitraum aktiv",
+      },
+      modes: {
+        contained: "Zeitraum",
+        started: "Begonnen",
+        completed: "Beendet",
+        intersecting: "Aktiv",
+      },
+      invalid: "Der Beginn muss vor dem Ende liegen.",
+    },
+    variants: {
+      title: "Varianten",
+      help: "Nur die häufigsten Abläufe betrachten – so wird der Graph übersichtlicher.",
+      topN: "Anzahl der häufigsten Varianten",
+      total: (n: string) => `Insgesamt gibt es ${n} Varianten.`,
+      chipTop: (n: number) => (n === 1 ? "Häufigste Variante" : `Top ${n} Varianten`),
+      chipSelected: (n: number) => (n === 1 ? "1 ausgewählte Variante" : `${n} ausgewählte Varianten`),
+    },
+    activities: {
+      title: "Aktivitäten",
+      help: "Fälle mit oder ohne bestimmte Aktivitäten betrachten oder Aktivitäten ausblenden.",
+      mode: "Was soll passieren?",
+      modeOptions: {
+        contains_any: "Nur Fälle, die eine davon enthalten",
+        contains_none: "Nur Fälle, die keine davon enthalten",
+        remove_events: "Diese Aktivitäten ausblenden",
+      },
+      chipModes: {
+        contains_any: "Enthält",
+        contains_none: "Enthält nicht",
+        remove_events: "Ausgeblendet",
+      },
+      list: "Aktivitäten",
+    },
+    endpoints: {
+      title: "Start- und Endaktivität",
+      help: "Nur Fälle, die mit bestimmten Aktivitäten beginnen oder enden.",
+      start: "Beginnt mit",
+      end: "Endet mit",
+      startList: "Beginnt mit",
+      endList: "Endet mit",
+    },
+    duration: {
+      title: "Falldauer",
+      help: "Nur Fälle mit einer bestimmten Durchlaufzeit (vom ersten bis zum letzten Ereignis).",
+      range: (min: string, max: string) => `Die Falldauern liegen zwischen ${min} und ${max}.`,
+      min: "Mindestens",
+      max: "Höchstens",
+      unit: "Einheit",
+      units: { minutes: "Minuten", hours: "Stunden", days: "Tage" },
+      chip: "Falldauer",
+    },
+    attribute: {
+      title: "Attribute",
+      help: "Nur Fälle mit bestimmten Werten, z. B. einem Kundentyp oder einem Umsatzbereich.",
+      attribute: "Attribut",
+      values: "Werte",
+      min: "Mindestens",
+      max: "Höchstens",
+      range: (min: string, max: string) => `Die Werte liegen zwischen ${min} und ${max}.`,
+      scope: "Was behalten?",
+      scopeCases: "Ganze Fälle mit passendem Ereignis",
+      scopeEvents: "Nur die passenden Ereignisse",
+      eventsOnlyShort: "nur Ereignisse",
+      none: "Dieses Event-Log hat keine Attribute zum Filtern.",
+    },
+  },
   details: {
     heading: "Details",
     empty: "Klicke auf eine Aktivität oder einen Pfeil, um Details zu sehen.",
@@ -195,6 +288,12 @@ export const texts = {
     activitySlider:
       "Blendet seltene Aktivitäten aus. Bei 100 % siehst du alle, bei 0 % nur die häufigste. " +
       "So erkennst du zuerst den Kern des Prozesses.",
+    filter:
+      "Filter grenzen die betrachteten Fälle ein. Der Prozessgraph zeigt dann nur noch diese Fälle. " +
+      "Mehrere Filter wirken zusammen: Ein Fall muss alle erfüllen.",
+    attributeScope:
+      "Ganze Fälle: Es bleiben alle Ereignisse der Fälle, in denen der Wert mindestens einmal vorkommt. " +
+      "Nur Ereignisse: Es bleiben nur die Ereignisse mit diesem Wert.",
     pathSlider:
       "Blendet seltene Übergänge aus. Jede Aktivität bleibt trotzdem vom Start aus erreichbar. " +
       "Bei 100 % siehst du alle Übergänge.",

@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../api/client";
-import type { GraphParams, GraphResponse, LogSummary } from "../../api/types";
+import type { FilterSpec, GraphParams, GraphResponse, LogMetadata, LogSummary } from "../../api/types";
 import { InfoTooltip } from "../../components/InfoTooltip";
 import { ErrorMessage } from "../../components/Notices";
+import { FilterBar } from "../filters/FilterBar";
+import { removeFilter, upsertFilter } from "../filters/filterModel";
+import { FilterPanel } from "../filters/FilterPanel";
+import "../filters/filters.css";
 import { texts } from "../../texts/de";
 import { formatNumber } from "../../utils/format";
 import { DetailPanel } from "./DetailPanel";
@@ -23,9 +27,13 @@ interface Props {
 }
 
 const t = texts.graph;
+const errorText = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
 export function AnalysisView({ sessionId, summary, onReset }: Props) {
   const [params, setParams] = useState<GraphParams>(DEFAULT_PARAMS);
+  const [filters, setFilters] = useState<FilterSpec[]>([]);
+  const [metadata, setMetadata] = useState<LogMetadata | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
   const [graph, setGraph] = useState<GraphResponse | null>(null);
   const [settings, setSettings] = useState<MetricSettings>({ metric: "frequency", durationStat: "median" });
   const [selection, setSelection] = useState<Selection>(null);
@@ -34,11 +42,22 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
   const graphRef = useRef<ProcessGraphHandle>(null);
 
   useEffect(() => {
+    let active = true;
+    api
+      .metadata(sessionId)
+      .then((result) => active && setMetadata(result))
+      .catch((e) => active && setError(errorText(e)));
+    return () => {
+      active = false;
+    };
+  }, [sessionId]);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const result = await api.graph(sessionId, params, { signal: controller.signal });
+        const result = await api.graph(sessionId, params, filters, { signal: controller.signal });
         setGraph(result);
         setError(null);
         // Auswahl verwerfen, wenn das Element im neuen Graphen nicht mehr vorkommt
@@ -49,7 +68,7 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
         });
       } catch (e) {
         if (controller.signal.aborted) return;
-        setError(e instanceof ApiError ? e.message : String(e));
+        setError(errorText(e));
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -59,7 +78,9 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
       controller.abort();
     };
     // graph nur für die Verzögerung relevant, soll keine neue Anfrage auslösen
-  }, [sessionId, params]);
+  }, [sessionId, params, filters]);
+
+  const empty = graph !== null && graph.stats.cases === 0;
 
   return (
     <div className="analysis">
@@ -75,8 +96,17 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
           </span>
         </div>
         <div className="analysis__actions">
+          <button
+            type="button"
+            className={`button${showFilters ? " button--active" : ""}`}
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters((v) => !v)}
+            disabled={!metadata}
+          >
+            {texts.filters.toggle(filters.length)}
+          </button>
           <MetricToggle settings={settings} onChange={setSettings} />
-          <button type="button" className="button" onClick={() => graphRef.current?.fit()} disabled={!graph}>
+          <button type="button" className="button" onClick={() => graphRef.current?.fit()} disabled={!graph || empty}>
             {t.resetView}
           </button>
           <button type="button" className="button" onClick={onReset}>
@@ -85,13 +115,28 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
         </div>
       </div>
 
+      <FilterBar
+        filters={filters}
+        stats={graph?.stats ?? null}
+        onRemove={(key) => setFilters((f) => removeFilter(f, key))}
+        onClear={() => setFilters([])}
+      />
       <ErrorMessage message={error} />
 
       <div className="analysis__body">
+        {showFilters && metadata && (
+          <FilterPanel
+            metadata={metadata}
+            filters={filters}
+            onApply={(spec) => setFilters((f) => upsertFilter(f, spec))}
+            onRemove={(key) => setFilters((f) => removeFilter(f, key))}
+          />
+        )}
         <div className="analysis__graph">
           {graph && (
             <ProcessGraph ref={graphRef} graph={graph} settings={settings} selection={selection} onSelect={setSelection} />
           )}
+          {empty && <div className="analysis__empty">{texts.filters.noCases}</div>}
           {loading && <div className="analysis__loading">{t.calculating}</div>}
           <ThresholdSliders
             activityThreshold={params.activity_threshold}

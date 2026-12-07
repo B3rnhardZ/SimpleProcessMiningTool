@@ -14,5 +14,5 @@ export const TEST_GRAPH: GraphResponse = {
     { id: "e2", source: "a1", target: "end", frequency: 4, duration: null },
     { id: "e3", source: "a0", target: "end", frequency: 6, duration: null },
   ],
-  stats: { cases: 10, events: 14, activities_total: 2, activities_shown: 2, paths_total: 4, paths_shown: 4 },
+  stats: { cases: 10, events: 14, activities_total: 2, activities_shown: 2, paths_total: 4, paths_shown: 4, cases_unfiltered: 10, events_unfiltered: 14 },
 };

@@ -1,8 +1,11 @@
-"""API-Verträge für den Prozessgraphen."""
+"""API-Verträge für den Prozessgraphen und die Filter-Metadaten."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
+
+from app.services.filters import FilterSpec
 
 
 class GraphParams(BaseModel):
@@ -13,6 +16,7 @@ class GraphParams(BaseModel):
 class GraphRequest(BaseModel):
     algorithm: Literal["dfg"] = "dfg"
     params: GraphParams = GraphParams()
+    filters: list[FilterSpec] = Field(default_factory=list, description="Werden der Reihe nach angewendet")
 
 
 class DurationStatsModel(BaseModel):
@@ -48,9 +52,42 @@ class GraphStatsModel(BaseModel):
     activities_shown: int
     paths_total: int
     paths_shown: int
+    # Vor Anwendung der Filter
+    cases_unfiltered: int
+    events_unfiltered: int
 
 
 class GraphResponse(BaseModel):
     nodes: list[GraphNodeModel]
     edges: list[GraphEdgeModel]
     stats: GraphStatsModel
+
+
+# --- Metadaten für die Filter-Oberfläche -------------------------------------
+
+
+class ValueCountModel(BaseModel):
+    value: str
+    count: int
+
+
+class AttributeMetadataModel(BaseModel):
+    name: str
+    level: Literal["event", "case"]
+    type: Literal["text", "integer", "decimal", "datetime"]
+    values: list[ValueCountModel]
+    values_truncated: bool
+    min: float | None
+    max: float | None
+
+
+class LogMetadataModel(BaseModel):
+    activities: list[ValueCountModel]
+    start_activities: list[ValueCountModel]
+    end_activities: list[ValueCountModel]
+    start: datetime
+    end: datetime
+    min_case_duration: float
+    max_case_duration: float
+    variants: int
+    attributes: list[AttributeMetadataModel]
