@@ -66,7 +66,7 @@ function respondWithSelection() {
 }
 
 async function renderExplorer(filters: FilterSpec[] = []) {
-  const view = render(<VariantExplorer sessionId="s1" filters={filters} />);
+  const view = render(<VariantExplorer sessionId="s1" filters={filters} settings={SETTINGS} />);
   await flush();
   return view;
 }
@@ -79,6 +79,8 @@ async function flush() {
     });
   }
 }
+
+const SETTINGS = { metric: "frequency", durationStat: "median" } as const;
 
 const lastFilters = () => mocked.graph.mock.lastCall?.[2];
 
@@ -167,7 +169,7 @@ describe("VariantExplorer", () => {
   it("hakt wieder die häufigste Variante an, wenn Filter alle angehakten Varianten entfernen", async () => {
     const view = await renderExplorer();
     mocked.variants.mockResolvedValue({ variants: [{ ...VARIANTS[1], rank: 1 }], total_cases: 3 });
-    view.rerender(<VariantExplorer sessionId="s1" filters={[{ type: "case_duration", max_seconds: 1800 }]} />);
+    view.rerender(<VariantExplorer sessionId="s1" filters={[{ type: "case_duration", max_seconds: 1800 }]} settings={SETTINGS} />);
     await flush();
     expect(screen.getByLabelText("Variante 1 anhaken")).toBeChecked();
     expect(lastFilters()).toEqual([

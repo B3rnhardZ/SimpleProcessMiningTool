@@ -31,8 +31,8 @@ vi.mock("./ProcessGraph", () => ({
 
 // Der Varianten-Explorer hat eigene Tests; hier genügt ein Platzhalter
 vi.mock("../variants/VariantExplorer", () => ({
-  VariantExplorer: ({ filters }: { filters: unknown[] }) => (
-    <div data-testid="explorer" data-filters={JSON.stringify(filters)} />
+  VariantExplorer: ({ filters, settings }: { filters: unknown[]; settings: { metric: string } }) => (
+    <div data-testid="explorer" data-filters={JSON.stringify(filters)} data-metric={settings.metric} />
   ),
 }));
 
@@ -263,6 +263,25 @@ describe("AnalysisView – Reiter", () => {
     expect(screen.getByTestId("explorer")).toBeInTheDocument();
     // Fallzahlen in der Filterleiste stehen auch im Explorer zur Verfügung
     expect(screen.getByText("Alle 10 Fälle")).toBeInTheDocument();
+  });
+
+  it("zeigt Häufigkeit/Dauer im Explorer in der Werkzeugleiste, getrennt vom Prozessgraphen", async () => {
+    render(<AnalysisView sessionId="s1" summary={SUMMARY} onReset={vi.fn()} />);
+    await act(async () => {
+      await vi.runOnlyPendingTimersAsync();
+    });
+    expect(screen.getByRole("button", { name: "Ansicht zurücksetzen" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Dauer" }));
+    expect(screen.getByTestId("explorer")).toHaveAttribute("data-metric", "duration");
+
+    // Der Prozessgraph behält seine eigene Einstellung
+    fireEvent.click(screen.getByRole("tab", { name: "Prozessgraph" }));
+    expect(screen.getByRole("radio", { name: "Häufigkeit" })).toHaveAttribute("aria-checked", "true");
+
+    // Zurück im Explorer ist die Einstellung erhalten
+    fireEvent.click(screen.getByRole("tab", { name: "Varianten-Explorer" }));
+    expect(screen.getByRole("radio", { name: "Dauer" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("explorer")).toHaveAttribute("data-metric", "duration");
   });
 
   it("gibt die allgemeinen Filter an den Explorer weiter", async () => {

@@ -35,6 +35,8 @@ interface Props {
 
 const t = texts.graph;
 
+const DEFAULT_SETTINGS: MetricSettings = { metric: "frequency", durationStat: "median" };
+
 export function AnalysisView({ sessionId, summary, onReset }: Props) {
   const [tab, setTab] = useState<Tab>(TABS[0]);
   const [params, setParams] = useState<GraphParams>(DEFAULT_PARAMS);
@@ -42,7 +44,11 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
   const [metadata, setMetadata] = useState<LogMetadata | null>(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [settings, setSettings] = useState<MetricSettings>({ metric: "frequency", durationStat: "median" });
+  // Häufigkeit/Dauer wird je Reiter getrennt gewählt
+  const [settings, setSettings] = useState<MetricSettings>(DEFAULT_SETTINGS);
+  const [explorerSettings, setExplorerSettings] = useState<MetricSettings>(DEFAULT_SETTINGS);
+  const [explorerHasGraph, setExplorerHasGraph] = useState(false);
+  const explorerGraphRef = useRef<ProcessGraphHandle>(null);
   const [selection, setSelection] = useState<Selection>(null);
   const [referenceId, setReferenceId] = useState<string | null>(null);
   const graphRef = useRef<ProcessGraphHandle>(null);
@@ -117,6 +123,19 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
               </button>
             </>
           )}
+          {tab === "variants" && (
+            <>
+              <MetricToggle settings={explorerSettings} onChange={setExplorerSettings} />
+              <button
+                type="button"
+                className="button"
+                onClick={() => explorerGraphRef.current?.fit()}
+                disabled={!explorerHasGraph}
+              >
+                {t.resetView}
+              </button>
+            </>
+          )}
           <button type="button" className="button" onClick={onReset}>
             {texts.common.newFile}
           </button>
@@ -143,7 +162,13 @@ export function AnalysisView({ sessionId, summary, onReset }: Props) {
 
         {tab === "variants" && (
           <div className="analysis__panel" role="tabpanel" id="panel-variants" aria-labelledby="tab-variants">
-            <VariantExplorer sessionId={sessionId} filters={filters} />
+            <VariantExplorer
+              sessionId={sessionId}
+              filters={filters}
+              settings={explorerSettings}
+              graphRef={explorerGraphRef}
+              onGraphShown={setExplorerHasGraph}
+            />
           </div>
         )}
 
