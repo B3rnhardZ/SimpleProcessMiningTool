@@ -2,6 +2,7 @@ import cytoscape, { type Core, type EventObject, type StylesheetJson } from "cyt
 import dagre from "cytoscape-dagre";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { GraphNode, GraphResponse } from "../../api/types";
+import { texts } from "../../texts/de";
 import { formatDuration, formatNumber, formatPercent } from "../../utils/format";
 import { BEND_WEIGHTS, edgeBend, type Box } from "./edgeRouting";
 import {
@@ -13,6 +14,7 @@ import {
   type MetricSettings,
   type Selection,
 } from "./graphModel";
+import { canZoomIn, canZoomOut, fitAll, MAX_ZOOM, MIN_ZOOM, stepZoom, type Viewport } from "./zoom";
 
 cytoscape.use(dagre);
 
@@ -24,6 +26,8 @@ const MIN_READABLE_ZOOM = 0.75;
 const MAX_FIT_ZOOM = 1.25;
 const PADDING = 30;
 const ANIMATION_MS = 450;
+/** Dauer der Zoom-Animation bei + / − / Einpassen */
+const ZOOM_ANIMATION_MS = 150;
 /** Abstände im Layout: großzügig, damit Kanten zwischen den Knoten Platz finden (F3, Kantenführung) */
 const LAYOUT_SPACING = { nodeSep: 70, rankSep: 90, edgeSep: 25 };
 const ROUTING_STYLE = "curve-style control-point-distances control-point-weights edge-distances";
@@ -238,6 +242,8 @@ export function ProcessGraph({
   const idToKeyRef = useRef(new Map<string, string>());
   const keyToIdRef = useRef(new Map<string, string>());
   const [hover, setHover] = useState<HoverInfo | null>(null);
+  // Aktueller Zoom, um + / − an den Grenzen zu sperren
+  const [zoom, setZoom] = useState(1);
   graphRef.current = graph;
   onSelectRef.current = onSelect;
 
@@ -248,8 +254,8 @@ export function ProcessGraph({
     const cy = cytoscape({
       container: containerRef.current,
       style: STYLE,
-      minZoom: 0.1,
-      maxZoom: 3,
+      minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
       wheelSensitivity: 0.3,
       boxSelectionEnabled: false,
     });
@@ -271,6 +277,7 @@ export function ProcessGraph({
       else onSelectRef.current({ kind: event.target.isNode() ? "node" : "edge", id: originalId(event.target.id()) });
     });
     cy.on("pan zoom", () => setHover(null));
+    cy.on("zoom", () => setZoom(cy.zoom()));
 
     return () => {
       cy.destroy();
@@ -384,6 +391,24 @@ export function ProcessGraph({
     });
   }, [highlight, marked, graph]);
 
+  /** Ausschnitt kurz animiert ändern; eine noch laufende Animation springt vorher an ihr Ende */
+  const moveTo = (cy: Core, viewport: Viewport) => {
+    cy.stop(true, true);
+    cy.animate(viewport, { duration: ZOOM_ANIMATION_MS });
+  };
+  const zoomBy = (direction: 1 | -1) => {
+    const cy = cyRef.current;
+    if (!cy) return;
+    cy.stop(true, true);
+    const center = { x: cy.width() / 2, y: cy.height() / 2 };
+    moveTo(cy, stepZoom({ zoom: cy.zoom(), pan: cy.pan() }, direction, center));
+  };
+  const fitWhole = () => {
+    const cy = cyRef.current;
+    if (!cy || cy.elements().empty()) return;
+    moveTo(cy, fitAll(cy.elements().boundingBox(), cy.width(), cy.height(), PADDING, MAX_FIT_ZOOM));
+  };
+
   return (
     <div className="process-graph">
       <div ref={containerRef} className="process-graph__canvas" data-testid="graph-canvas" />
@@ -396,6 +421,37 @@ export function ProcessGraph({
           ))}
         </div>
       )}
+      <div className="zoom-controls" role="group" aria-label={texts.graph.zoom.label}>
+        <button
+          type="button"
+          className="zoom-controls__button"
+          aria-label={texts.graph.zoom.in}
+          title={texts.graph.zoom.in}
+          onClick={() => zoomBy(1)}
+          disabled={!canZoomIn(zoom)}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className="zoom-controls__button"
+          aria-label={texts.graph.zoom.out}
+          title={texts.graph.zoom.out}
+          onClick={() => zoomBy(-1)}
+          disabled={!canZoomOut(zoom)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className="zoom-controls__button"
+          aria-label={texts.graph.zoom.fit}
+          title={texts.graph.zoom.fit}
+          onClick={fitWhole}
+        >
+          ⤢
+        </button>
+      </div>
     </div>
   );
 }
