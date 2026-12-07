@@ -119,9 +119,37 @@ export const texts = {
     eventLevel: "Ereignis",
     caseLevel: "Fall",
   },
-  analysis: {
-    heading: "Dein Event-Log",
-    comingSoon: "Die Prozessanalyse mit dem interaktiven Prozessgraphen folgt im nächsten Entwicklungsschritt.",
+  graph: {
+    heading: "Prozessgraph",
+    metric: "Kennzahl an den Pfeilen",
+    frequency: "Häufigkeit",
+    duration: "Dauer",
+    durationStat: "Art der Dauer",
+    median: "Median",
+    mean: "Durchschnitt",
+    activities: "Aktivitäten",
+    paths: "Pfade",
+    resetView: "Ansicht zurücksetzen",
+    calculating: "Wird berechnet …",
+    hint: "Mausrad: zoomen · Ziehen: verschieben · Klick: Details",
+  },
+  details: {
+    heading: "Details",
+    empty: "Klicke auf eine Aktivität oder einen Pfeil, um Details zu sehen.",
+    frequency: "Häufigkeit",
+    cases: "Fälle",
+    caseShare: "Anteil an allen Fällen",
+    predecessors: "Kommt direkt nach",
+    successors: "Geht direkt weiter zu",
+    none: "–",
+    mean: "Dauer Ø",
+    median: "Dauer Median",
+    min: "Dauer min.",
+    max: "Dauer max.",
+    noDuration: "Pfeile vom Start oder zum Ende haben keine Dauer.",
+    durationExplanation: "Die Dauer ist die Zeit zwischen den beiden Aktivitäten.",
+    casesStartHere: (n: string) => `${n} Fälle beginnen hier.`,
+    casesEndHere: (n: string) => `${n} Fälle enden hier.`,
   },
   /** Erklärungen zu Fachbegriffen (Tooltips) */
   glossary: {
@@ -153,5 +181,18 @@ export const texts = {
       "Legt fest, wie Buchstaben in der Datei gespeichert sind. Werden Umlaute falsch angezeigt " +
       "(z. B. „PrÃ¼fung“), wähle eine andere Kodierung.",
     delimiter: "Das Zeichen, das die Spalten in der CSV-Datei voneinander trennt.",
+    dfg:
+      "Der Prozessgraph (Directly-Follows-Graph) zeigt, welche Aktivität direkt auf welche folgt. " +
+      "Kästchen sind Aktivitäten, Pfeile sind Übergänge. Je dicker ein Pfeil, desto häufiger kommt " +
+      "der Übergang vor.",
+    metric:
+      "Häufigkeit: Wie oft wurde ein Übergang durchlaufen? Dauer: Wie viel Zeit vergeht zwischen den " +
+      "beiden Aktivitäten? Lange Wartezeiten werden rot dargestellt.",
+    activitySlider:
+      "Blendet seltene Aktivitäten aus. Bei 100 % siehst du alle, bei 0 % nur die häufigste. " +
+      "So erkennst du zuerst den Kern des Prozesses.",
+    pathSlider:
+      "Blendet seltene Übergänge aus. Jede Aktivität bleibt trotzdem vom Start aus erreichbar. " +
+      "Bei 100 % siehst du alle Übergänge.",
   },
 } as const;

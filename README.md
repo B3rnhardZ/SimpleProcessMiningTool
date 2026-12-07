@@ -1,19 +1,28 @@
 # SimpleProcessMiningTool
 
+> [!IMPORTANT]
+> **Dieses Projekt wurde vollständig mittels KI erstellt.**
+> Quellcode, Tests, Konfiguration und Dokumentation wurden von der KI
+> [Claude Code](https://claude.com/claude-code) (Anthropic) erzeugt – auf Grundlage einer
+> gemeinsam mit dem Projektverantwortlichen erarbeiteten Spezifikation und unter dessen Anleitung
+> und Prüfung. Die Commits sind entsprechend mit `Co-Authored-By: Claude` gekennzeichnet.
+
 Ein einfaches, webbasiertes Process-Mining-Werkzeug, das **Schülerinnen und Schülern sowie
 Einsteigern** das Thema Process Mining praktisch näherbringt: Event-Log als CSV hochladen,
 Spalten zuordnen und den entdeckten Prozess interaktiv als Graph erkunden.
 
-> Status: in Entwicklung (MVP). Aktuell steht das technische Grundgerüst.
+> Status: in Entwicklung (MVP). CSV-Import und interaktiver Prozessgraph sind fertig;
+> Filter, Variantenübersicht und Soll-/Ist-Vergleich folgen.
 
-## Funktionen (MVP, geplant)
+## Funktionen (MVP)
 
-- CSV-Upload mit automatischer Erkennung von Format und Datentypen
-- Zuordnung von Fall-ID, Aktivität und Zeitstempel; optional Fallattribute als zweite CSV
-- Interaktiver Prozessgraph (Directly-Follows-Graph) mit Detailgrad-Reglern
-- Filter (Zeitraum, Varianten, Aktivitäten, Start-/Endaktivität, Falldauer, Attribute)
-- Variantenübersicht und einfacher Soll-/Ist-Vergleich gegen eine Referenzvariante
-- Deutsche Oberfläche mit Erklärungen zu allen Fachbegriffen
+- ✅ CSV-Upload mit automatischer Erkennung von Format und Datentypen
+- ✅ Zuordnung von Fall-ID, Aktivität und Zeitstempel; optional Fallattribute als zweite CSV
+- ✅ Interaktiver Prozessgraph (Directly-Follows-Graph) mit Detailgrad-Reglern, Umschaltung
+  Häufigkeit/Dauer und Detailbereich
+- ⏳ Filter (Zeitraum, Varianten, Aktivitäten, Start-/Endaktivität, Falldauer, Attribute)
+- ⏳ Variantenübersicht und einfacher Soll-/Ist-Vergleich gegen eine Referenzvariante
+- ✅ Deutsche Oberfläche mit Erklärungen zu allen Fachbegriffen
 
 Keine Anmeldung, keine dauerhafte Speicherung: Hochgeladene Daten liegen nur im
 Arbeitsspeicher und werden nach 120 Minuten Inaktivität automatisch gelöscht.
