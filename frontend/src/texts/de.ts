@@ -144,6 +144,12 @@ export const texts = {
     activities: "Aktivitäten",
     paths: "Pfade",
     resetView: "Ansicht zurücksetzen",
+    zoom: {
+      label: "Zoom",
+      in: "Vergrößern",
+      out: "Verkleinern",
+      fit: "Ganzen Graphen einpassen",
+    },
     calculating: "Wird berechnet …",
     hint: "Mausrad: zoomen · Ziehen: verschieben · Klick: Details",
   },
