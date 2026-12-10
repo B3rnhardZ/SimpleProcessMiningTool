@@ -1,14 +1,29 @@
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
     restart: unless-stopped
     environment:
       SPM_SESSION_TTL_MINUTES: "120"
+    expose:
+      - "8000"
+    init: true
+    networks:
+      - app-network
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - "8080:80"
+    init: true
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
